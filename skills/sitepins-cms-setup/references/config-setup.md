@@ -10,7 +10,7 @@
   "media": "public/images",
   "public": "public",
   "configs": ["src/config"],
-  "custom-commit": false,
+  "customCommit": false,
   "arrangement": []
 }
 ```
@@ -21,10 +21,22 @@
 | `media` | string | **Media Root** — directory where the CMS uploads/manages media files. |
 | `public` | string | **Media Public** — the public base path the SSG serves media from (usually the parent of `media`). Used to build correct image URLs. |
 | `configs` | string[] | Config files/folders to expose for editing (e.g. `["src/config"]`, or individual files like `["hugo.toml","src/config/menu.json"]`). Optional — use `[]` if none. |
-| `custom-commit` | boolean | `true` → editor shows a commit-message dialog before each save; `false` → Sitepins auto-generates commit messages. |
+| `customCommit` | boolean | `true` → editor shows a commit-message dialog before each save; `false` → Sitepins auto-generates commit messages. |
 | `arrangement` | array | Virtual sidebar layout. `[]` = mirror the real folder tree. See `sidebar-arrangement.md`. |
 
-> The on-disk JSON key is `custom-commit` (hyphenated), as in real projects. The app reads it as `customCommit` internally, but **write `custom-commit` to the file**.
+> **Important (`sp-core` runtime key):** Current Sitepins (`sp-core` / `sp-cloud`) reads and writes **`customCommit`** (camelCase) directly into Redux config without translating legacy `"custom-commit"`. Always write **`"customCommit": false`** (or `true`).
+
+## Manifest File (`<public>/.well-known/sitepins.json`)
+
+When Sitepins initializes a project through its UI, it also writes a small manifest under the `public` directory (`public/.well-known/sitepins.json` for Astro/Next.js/TanStack Start, or `static/.well-known/sitepins.json` for Hugo):
+
+```json
+{
+  "cms": "Sitepins",
+  "generator": "Sitepins CMS",
+  "version": "1.0.0"
+}
+```
 
 ## Media Root vs Media Public
 
@@ -39,7 +51,7 @@ Detect the framework from config files at repo root, then apply its path convent
 | Framework | Detected by (any of) | `content` | `media` | `public` | `configs` |
 | ----------- | ---------------------- | ----------- | --------- | ---------- | ----------- |
 | **TanStack Start** | a bundler config (`vite.config.*` / `rsbuild.config.*` / `app.config.*`) **plus** routing evidence ‡ | `src/content` | `public/images` | `public` | `src/config` |
-| **Astro** | `astro.config.mjs` / `.js` / `.ts` | `src/content` | `public/images` | `public` | `src/config` |
+| **Astro** | `astro.config.mjs` / `.js` / `.ts` | `src/content` | `public/images` (or `src/assets/images` when using Astro `image()` schema) | `public` | `src/config` |
 | **Next.js** | `next.config.js` / `.mjs` / `.ts` | `src/content` | `public/images` | `public` | `src/config` |
 | **Hugo** | `config.toml` / `config.yaml` / `config.yml` / `hugo.toml` / `hugo.yaml` / `hugo.json` (at root or `config/_default/`) | `content/<lang>` e.g. `content/english` † | `assets/images` | `static` | `config/_default`, `hugo.toml`, `data`, `i18n` |
 | **Hugo (exampleSite theme)** | Hugo config **and** an `exampleSite/` folder | `exampleSite/content/<lang>` † | `exampleSite/assets/images` | `exampleSite/static` | `exampleSite/config/_default`, `exampleSite/hugo.toml`, `exampleSite/data`, `exampleSite/i18n` |
@@ -88,7 +100,7 @@ Example (theme repo with `exampleSite`, language-dir approach):
   "media": "exampleSite/assets/images",
   "public": "exampleSite/static",
   "configs": ["exampleSite/config/_default", "exampleSite/hugo.toml", "exampleSite/data", "exampleSite/i18n"],
-  "custom-commit": false,
+  "customCommit": false,
   "arrangement": []
 }
 ```
@@ -98,13 +110,13 @@ Example (theme repo with `exampleSite`, language-dir approach):
 1. Identify framework (table above). If none matches, treat as generic: find where markdown content lives and where static assets are served from.
 2. Confirm each candidate folder exists (`content`, `media`, `public`).
 3. For `configs`, include only real config files/folders the editor should manage (theme config, menu, site params). Skip if unsure — `[]` is safe.
-4. Decide `custom-commit`: default `false` for solo/quick workflows; `true` for teams with commit conventions.
+4. Decide `customCommit`: default `false` for solo/quick workflows; `true` for teams with commit conventions.
 5. Set `arrangement` to `[]` unless the user wants a custom sidebar.
-6. Write `.sitepins/config.json`.
+6. Write `.sitepins/config.json` and `<public>/.well-known/sitepins.json`.
 
 ## Common mistakes
 
 - ❌ Leading slash in paths (`/src/content`). ✅ `src/content`.
 - ❌ Guessing `content` without checking — a wrong content folder means Sitepins maps nothing.
 - ❌ Setting `media` and `public` to the same value when the SSG strips a prefix (e.g. Astro serves `public/` at `/`).
-- ❌ Writing `customCommit` to the file — the on-disk key is `custom-commit`.
+- ❌ Writing legacy `"custom-commit"` instead of `"customCommit"` — current `sp-core` reads `config.customCommit` directly.

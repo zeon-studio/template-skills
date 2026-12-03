@@ -30,6 +30,10 @@ The unified handbook for **TanStack Start** based Themefisher templates. Covers 
 
 Configures a repository for the **Sitepins** git-based headless CMS. It inspects the project and generates the committed `.sitepins/` folder — `config.json` (folder mapping, commit mode, sidebar arrangement), content `schema/*.json` templates, and reusable `snippet/*.json` blocks — so the project is CMS-ready without clicking through the Sitepins web UI.
 
+### `design-to-code`
+
+Master workflow for **designers** converting Figma designs, mockups, or reference sites into production-ready **Astro** or **Next.js** templates. Covers initial intake, global MCP setup & verification, content-folder-first architecture (`src/content/`), minimal `theme.json` tokens, 4-tier responsive browser QA, Lighthouse/PageSpeed 100 optimization, Sitepins CMS configuration, `AGENTS.md` + template-specific skill & slash command generation, and Git (`main` branch) + live deployment (GitHub Pages, Vercel, or Cloudflare).
+
 ---
 
 Both skills provide the agent with a deep understanding of the template's:
@@ -75,6 +79,14 @@ npx skills add zeon-studio/template-skills --skill tanstack-template-guidance
 ```bash
 npx skills add zeon-studio/template-skills --skill sitepins-cms-setup
 ```
+
+**For Designers Converting a Design (Figma/Mockup) to an Astro or Next.js Template:**
+
+```bash
+npx skills add zeon-studio/template-skills --skill design-to-code
+```
+
+Once installed, type `/design-to-code` in your AI coding assistant to start the guided workflow.
 
 > **Note:** The CLI will automatically detect your installed agents (e.g., Cursor, Claude Code, Cline, etc.) and prompt you to install the skill to the agents of your choice.
 

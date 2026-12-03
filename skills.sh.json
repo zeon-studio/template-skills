@@ -26,6 +26,11 @@
       "title": "Sitepins CMS",
       "description": "Skill for configuring a repository for the Sitepins git-based headless CMS.",
       "skills": ["sitepins-cms-setup"]
+    },
+    {
+      "title": "Design to Code",
+      "description": "End-to-end designer workflow (/design-to-code) for converting Figma or visual designs into Astro or Next.js templates.",
+      "skills": ["design-to-code"]
     }
   ]
 }

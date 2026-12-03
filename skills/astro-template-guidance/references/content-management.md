@@ -36,12 +36,12 @@ Common fields often include:
 
 - Use kebab-case for filenames: `my-new-post.md`
 - The filename (without extension) usually becomes the URL slug (e.g., `/blog/my-new-post`), depending on `src/content.config.ts` and the route's `getStaticPaths`.
-- For folder/section index pages, check the existing folder convention first — Themefisher Astro templates commonly use `-index.md` (or `_index.md` / `index.md` in some templates).
+- For folder/section index pages, check the existing folder convention first — Themefisher Astro templates commonly use `-index.md` (loaded via `getListPage(collection, "-index")`, while `getSinglePage(collection)` skips `-`-prefixed index entries and `draft: true` items).
 
 ## Image Handling
 
-- Images should be placed in `public/images/`.
-- Reference them in frontmatter or content using the absolute path relative to `public`: `/images/my-image.jpg`.
+- **Astroplate convention (`public/images/`):** Place images in `public/images/` and reference them in frontmatter/markdown with root-relative paths (`/images/my-image.jpg`). Components render them through `ImageMod.astro` (`import.meta.glob("/public/images/...")` + Astro `<Image />` with `sharp`).
+- **Astro `image()` schema convention (`src/assets/images/`):** Some themes validate images with Astro's `image()` Zod helper in `src/content.config.ts` and store them under `src/assets/images/` using relative frontmatter paths (e.g., `../../assets/images/hero.jpg`). Verify `src/content.config.ts` before adding images.
 - Example: `![Alt text](/images/my-image.jpg)`
 
 ## Common Mistakes / What NOT to do

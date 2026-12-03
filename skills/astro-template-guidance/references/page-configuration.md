@@ -32,10 +32,10 @@ Controls the header and footer navigation menus.
 
 ### `src/config/social.json`
 
-Contains links to social media profiles. Used by the Social component.
+Contains links to social media profiles. Used by the `Social.astro` component.
 
-- Keys include `facebook`, `twitter`, `instagram`, `github`, `linkedin`, etc.
-- Set the value to a valid URL or leave it empty to hide the icon.
+- In Astroplate and current Astro themes, `social.json` stores a `"main"` array of objects: `{ "name": "github", "icon": "FaGithub", "link": "https://github.com/..." }` (using React Icons names like `FaFacebook`, `FaXTwitter`, `FaGithub`, `FaLinkedin`).
+- Some templates omit icons or hide entries with an empty `link`; verify `src/config/social.json` and `Social.astro` first.
 
 ### `src/config/theme.json`
 

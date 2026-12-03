@@ -54,7 +54,7 @@ Do not assume it's present — check first, install if not:
 | | **Astro** (`astroplate`) | **Next.js** (`nextplate`) | **TanStack Start** | **Hugo** (`hugoplate`) |
 | --- | --- | --- | --- | --- |
 | Content dir | `src/content/` | `src/content/` | `src/content/` | language `contentDir`, e.g. `content/english/` (or `exampleSite/content/english/` for theme repos) |
-| Media dir | `public/images/` | `public/images/` | `public/images/` | `assets/images/` |
+| Media dir | `public/images/` (or `src/assets/images/` for `image()` schemas) | `public/images/` | `public/images/` | `assets/images/` |
 | Media public base | `public` | `public` | `public` | `static` (or `exampleSite/static`) |
 | Loader | Astro Content Collections; **Zod schema in `src/content.config.ts`** (build fails on mismatch) | Custom parsers (`gray-matter`), e.g. `src/lib/contentParser.ts` — dir is hardcoded | **No built-in content layer.** Either `content-collections` (build-time, configured in `content-collections.ts`) or a hand-rolled `gray-matter` loader / `createServerFn` | Hugo content/layout pairing; templates read frontmatter directly |
 | Index/landing file | `-index.md` / `index.md` per template convention | same | same | `_index.md` = branch bundle (section landing); `page/index.md` = leaf bundle |

@@ -34,8 +34,7 @@ Controls the header and footer navigation menus.
 
 Contains links to social media profiles. Used by the `<Social />` component.
 
-- Keys include `facebook`, `twitter`, `instagram`, `github`, `linkedin`, etc.
-- Set the value to a valid URL or leave it empty to hide the icon.
+- In Nextplate / Themefisher Next.js templates, `social.json` commonly stores a `"main"` array of objects: `{ "name": "github", "icon": "FaGithub", "link": "https://github.com/..." }` (some older templates use flat keys like `"facebook": "https://..."`). Verify `src/config/social.json` and `Social.tsx` first.
 
 ### `src/config/theme.json`
 

@@ -7,7 +7,9 @@ By default (`"arrangement": []`) the CMS sidebar mirrors the repo's real folder 
 Three item shapes. Every item needs a unique `id` (any stable string).
 
 ### Folder group
+
 Groups a content folder under a custom name, with optional glob filtering.
+
 ```json
 {
   "id": "grp-blog",
@@ -18,14 +20,17 @@ Groups a content folder under a custom name, with optional glob filtering.
   "exclude": "_*.md"
 }
 ```
+
 | Field | Meaning |
-|-------|---------|
+| ------- | --------- |
 | `targetPath` | Real folder in the repo. |
 | `groupName` | Label shown in the sidebar. |
 | `include` / `exclude` | Glob patterns to show/hide files (use `""` for none). |
 
 ### File
+
 Pins a single file into the sidebar with a custom display name.
+
 ```json
 {
   "id": "file-home",
@@ -34,10 +39,13 @@ Pins a single file into the sidebar with a custom display name.
   "groupName": "Home"
 }
 ```
+
 (`groupName` = the display name for the file.)
 
 ### Heading
+
 A non-clickable section label to visually break up the sidebar.
+
 ```json
 {
   "id": "head-docs",
@@ -63,7 +71,9 @@ Fragment — this is the `arrangement` key **inside** `.sitepins/config.json`, n
 
 ## Authoring guidance
 
+- **Non-empty `arrangement` replaces the root sidebar:** In `sp-core`, once `arrangement` contains any items, the sidebar renders **only** the entries listed in `arrangement` instead of auto-listing all root folders under `content`. Include every folder/file editors need.
 - Order in the array = order in the sidebar (headings, folders, and files interleave freely).
+- `include` / `exclude` support comma-separated glob strings matched with `matchBase: true` (e.g. `"*.md, *.mdx"`).
 - Arrangement is purely presentational — it never moves or renames real files, so it's always safe to change.
 - Only add arrangement when the raw folder tree is awkward for editors; otherwise leave `"arrangement": []`.
 - Ensure every `targetPath` (except headings) points to a path that exists in the repo.

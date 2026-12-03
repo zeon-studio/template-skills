@@ -19,7 +19,7 @@ Because schemas only drive *file creation*, they belong on folders that grow —
 `template` holds the ordered array of field objects described below.
 
 | Key | Meaning |
-|-----|---------|
+| ----- | --------- |
 | `file` | Path to a **real existing content file** used as the source/example. Repo-relative. |
 | `name` | Human label for the schema (usually the content folder, e.g. `blog`). **Cosmetic only** — resolution is by file path, not this field. Keep it consistent with the filename anyway. |
 | `fileType` | `md` or `mdx`. |
@@ -44,7 +44,7 @@ Because schemas only drive *file creation*, they belong on folders that grow —
 ```
 
 | Property | Type | Notes |
-|----------|------|-------|
+| ---------- | ------ | ------- |
 | `name` | string | Frontmatter key (e.g. `title`, `meta_title`). Must be **unique within the schema**. |
 | `label` | string | Display name in the editor. |
 | `type` | string | One of the field types below. |
@@ -53,24 +53,24 @@ Because schemas only drive *file creation*, they belong on folders that grow —
 | `description` | string | Optional help text shown in the editor. |
 | `isRequired` | boolean | Editor blocks save if empty. |
 | `isIgnored` | boolean | Field parsed but hidden/left untouched by the editor. |
-| `subType` | string | **`Array` fields only** — `"string"` or `"object"`. See below. |
+| `subType` | string | **`Array` fields only** — `"string"`, `"number"`, `"boolean"`, or `"object"`. See below. |
 | `isDropdown` + `reference*` | — | Turns a `string` / `Array`-of-string field into a dropdown. See "Dropdown / reference fields". |
 
 ## Field types (runtime vocabulary — use exactly these)
 
 | `type` | Editor control | `value` default | Extra properties |
-|--------|----------------|-----------------|------------------|
+| -------- | ---------------- | ----------------- | ------------------ |
 | `string` | text input | `""` | Use for **all** text, including long-form `description`/`content` |
 | `number` | numeric input | `0` | — |
 | `boolean` | toggle | `false` | — |
 | `Date` | date picker | `""` | `alwaysUseCurrentDate` (bool) — if `true`, stamps today's date on save |
 | `media` | single media picker | `""` | value is a path under the media folder |
 | `gallery` | multi media picker | `[]` | array of media paths |
-| `Array` | repeatable list | `[]` | `subType` (`"string"` \| `"object"`); plus `fields` when `subType` is `object` |
+| `Array` | repeatable list | `[]` | `subType` (`"string"` \| `"number"` \| `"boolean"` \| `"object"`); plus `fields` when `subType` is `object` |
 | `object` | nested group | — | requires `fields` — nested field array |
-| `color` | color picker | `""` | for hex/color-string values |
+| `color` | color picker | `""` | for 3- or 6-digit hex color values (also auto-triggered on `string` fields whose current value matches `#RGB` / `#RRGGBB`) |
 
-The first eight are exactly what the schema editor's type menu offers. `color` is the one extra type — it is **auto-detected** when a value looks like a color (e.g. `#ff0000`), not chosen from the menu.
+The first eight are exactly what the schema editor's type menu offers. `color` is supported in the frontmatter renderer and auto-detected when a value looks like a hex color (`#ff0000`). Note also that a `boolean` field named `draft` is hidden from the regular field list and surfaced via Sitepins' dedicated Draft/Published toggle — keep `draft` in blog/page schemas so new files initialize `draft: false`.
 
 > **Capitalization is significant** — `Date` and `Array` are capitalised; `string`/`number`/`boolean`/`object`/`media`/`gallery`/`color` are lowercase.
 >
@@ -99,11 +99,12 @@ Use `fields` to nest. An `object` groups fields; an `Array` with `subType: "obje
 An `Array` field **must** declare what it holds. This drives everything else about it:
 
 | `subType` | Meaning |
-|-----------|---------|
-| `"string"` | List of scalars. Can be turned into a **multi-select dropdown**. |
+| ----------- | --------- |
+| `"string"` | List of strings. Can be turned into a **multi-select dropdown**. |
+| `"number"` / `"boolean"` | List of scalar numbers or booleans. |
 | `"object"` | Repeatable group — requires a nested `fields` array. |
 
-`Array` defaults to `subType: "string"` when created. Omitting it on a list of scalars is the usual reason a multi-select won't offer dropdown mode.
+`Array` defaults to `subType: "string"` when created in the builder. Omitting it on a list of scalars is the usual reason a multi-select won't offer dropdown mode.
 
 ### Dropdown / reference fields
 
@@ -115,6 +116,7 @@ A dropdown is a **plain field plus `isDropdown: true`** — it is not its own `t
 Options come from one of three sources, set by `referenceType`.
 
 **1. Static options** — a fixed list you supply:
+
 ```json
 {
   "name": "status",
@@ -128,6 +130,7 @@ Options come from one of three sources, set by `referenceType`.
 ```
 
 **2. Files from a folder** — one option per file (e.g. pick an author):
+
 ```json
 {
   "name": "author",
@@ -144,6 +147,7 @@ Options come from one of three sources, set by `referenceType`.
 ```
 
 **3. Data from a file** — options read from a key inside a JSON/YAML/TOML file. Combine with `Array` for multi-select:
+
 ```json
 {
   "name": "categories",
@@ -159,24 +163,24 @@ Options come from one of three sources, set by `referenceType`.
 ```
 
 | Property | Meaning |
-|----------|---------|
+| ---------- | --------- |
 | `isDropdown` | Enables dropdown mode. Required. |
 | `referenceType` | `static` \| `folder` \| `file` — where options come from. |
 | `options` | `string[]` of choices. **`static` only.** |
 | `referencePath` | The folder (`folder`) or the data file (`file`) to read. Not used by `static`. |
 | `referenceInclude` / `referenceExclude` | Glob filters. **`folder` only.** |
-| `referenceField` | Dual purpose — for `folder`, the frontmatter key shown as each option's label (omit/empty ⇒ use the filename; `slug` is also available). For `file`, the key to extract from the data file (omit/empty ⇒ use the whole file/array). |
+| `referenceField` | Dual purpose — for `folder`, the frontmatter key shown as each option's label (omit/empty ⇒ use filename; `"___slug___"` uses the `slug` frontmatter key or filename without extension). For `file`, the key to extract from the data file (omit/empty ⇒ use the whole array or first string-array key). |
 
 Only emit the keys the chosen `referenceType` actually uses; stray `options` or glob keys on a folder/file source are ignored but make the schema misleading.
 
 ## Which folders actually need a schema
 
-**A schema is a template for creating _new_ files. Folders that never gain new files don't need one.** Authoring schemas for them is noise — it clutters Schema Management and implies a "create new" workflow that doesn't exist.
+**A schema is a template for creating *new* files. Folders that never gain new files don't need one.** Authoring schemas for them is noise — it clutters Schema Management and implies a "create new" workflow that doesn't exist.
 
 Apply this test to each content folder:
 
 | Folder looks like | Kind | Schema? |
-|---|---|---|
+| --- | --- | --- |
 | Many sibling content files that grow over time — `blog/`, `authors/`, `products/`, `pages/`, `docs/` | **Collection** | ✅ Yes |
 | A single landing file only (`-index.md` / `_index.md` / `index.md`) — `homepage/`, `about/`, `contact/` | **Singleton** | ❌ No |
 | A fixed set of files tied to specific layouts — `sections/` (CTA, testimonial) | **Fixed set** | ⚠️ Only if editors genuinely add new ones |
@@ -233,7 +237,7 @@ Sitepins then tries three lookups, in order:
 Worked examples:
 
 | `config.content` | Content folder | schemaName | 1. Exact | 2. Root collection |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `src/content` | `src/content/blog` | `blog` | `schema/blog.json` | `schema/blog.json` |
 | `src/content` | `src/content/blog/2024` | `blog/2024` | `schema/blog/2024.json` | `schema/blog.json` ✅ |
 | `exampleSite/content` | `exampleSite/content/english/blog` | `english/blog` | `schema/english/blog.json` | `schema/english.json` ⚠️ |

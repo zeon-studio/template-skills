@@ -18,11 +18,11 @@ Normally a user clicks through the Sitepins web UI to produce these files. **Thi
 
 ## Golden rules
 
-1. **Everything is committed JSON inside `.sitepins/`.** Never invent a different location. Constants are fixed: schema folder = `.sitepins/schema`, snippet folder = `.sitepins/snippet`, config = `.sitepins/config.json`.
+1. **Everything is committed JSON inside `.sitepins/` (plus `<public>/.well-known/sitepins.json`).** Never invent a different config location. Constants in `sp-core` are fixed: schema folder = `.sitepins/schema`, snippet folder = `.sitepins/snippet`, config = `.sitepins/config.json`, manifest = `<public>/.well-known/sitepins.json`.
 2. **Ready before you configure, per framework.** Content must live in the content folder as frontmatter files — Sitepins cannot manage content hardcoded in components/config/`src/data`. Astro/Next.js/TanStack Start/Hugo differ (paths, loaders, validation); defer to the repo's `<framework>-template-guidance` skill and audit/convert first (`references/cms-readiness.md`).
 3. **Inspect before you author.** Read the real repo — detect the framework, list content folders, open a representative content file per folder — and derive schemas from actual frontmatter. Do not hardcode fields from memory.
 4. **Paths in `config.json` are repo-root-relative, no leading slash.**
-5. **Use the real runtime field-type vocabulary** (`string`, `number`, `boolean`, `Date`, `media`, `gallery`, `Array`, `object`, plus auto-detected `color`) — not loose names like `text`/`textarea`/`datetime`/`select`. Long-form text (`description`, `content`) is **`string`**, not `textarea`. See `references/schema-authoring.md`.
+5. **Use the real runtime field-type vocabulary** (`string`, `number`, `boolean`, `Date`, `media`, `gallery`, `Array`, `object`, plus `color`) — not loose names like `text`/`textarea`/`datetime`/`select`. Long-form text (`description`, `content`) is **`string`**, not `textarea`. See `references/schema-authoring.md`.
 6. **Schemas only for collections, not singletons.** A schema templates *new* files, so it belongs on folders that grow (`blog/`, `authors/`, `pages/`) — not on one-off pages (`homepage/`, `about/`, `contact/`), which editors open and edit in place. Ask: would anyone click "add new file" here?
 7. **One schema JSON per collection, named by the resolution rule.** Schema filename = the content folder path **minus the `config.content` root** (`src/content/blog` → `blog.json`; `exampleSite/content` + `…/english/blog` → `english/blog.json`). A misnamed schema silently never loads. Subfolders inherit the parent. See `references/schema-authoring.md`.
 
@@ -63,7 +63,7 @@ Read the reference file that matches the task before writing any JSON:
   "media": "public/images",
   "public": "public",
   "configs": ["src/config"],
-  "custom-commit": false,
+  "customCommit": false,
   "arrangement": []
 }
 ```
