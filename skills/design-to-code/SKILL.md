@@ -42,19 +42,33 @@ Before inspecting files or writing code, ask the designer for any missing detail
 1. **Project Name & Slug:** Display name (e.g. `Lumina Studio`) and kebab-case slug (e.g. `lumina-studio`).
 2. **Framework Preference:** **Astro** (recommended for marketing, portfolio, SaaS landing, agency, and content templates — zero JS by default, easiest 100 PageSpeed) or **Next.js** (App Router — best when the template needs rich React interactivity or dynamic routes).
 3. **Starting Base:** Clean new template scaffold following the [boilerplate blueprint](./references/boilerplate-blueprint.md), or adapt an existing project in the workspace (`pnpm` by default).
-4. **Design Source:** Figma URL (with node/frame link), live reference URL, or local screenshots/exported assets.
+4. **Design Source:** Figma URL (with node/frame link), live reference URL, or local screenshots/exported assets. *(Even if the user shares a screenshot/image first, also ask if they have a **Figma link** so Figma MCP can extract exact typography, spacing, and SVG/image assets.)*
 5. **Theme & Features:** Dark mode needed? (yes/no) · Blog/docs/portfolio collections needed? · Multi-language (i18n)? (single-language English by default).
 6. **Hosting & GitHub Preference:** **GitHub Pages**, **Vercel**, or **Cloudflare** (Workers Static Assets / Pages), plus GitHub repo visibility (`public` or `private`).
 
-## Phase 2: Check & Connect Necessary MCPs
+## Phase 2: Check & Connect Necessary MCPs (Mandatory Gate)
 
-Check which MCP servers are active in the current session **before** attempting design extraction:
+**NEVER skip this phase silently — even when the user provides a screenshot (`design.png`) instead of a Figma URL.** Run the preflight script and compare against the tools actually loaded in your active session:
 
-- **Figma design provided?** Require a connected **Figma MCP** (`https://mcp.figma.com/mcp` or desktop Figma MCP).
-- **Live URL / visual testing?** Require **Playwright MCP** (`@playwright/mcp`) or **Chrome DevTools MCP** (`chrome-devtools-mcp`) (or built-in browser).
-- **Framework accuracy?** Recommend **Astro docs MCP** (`https://mcp.docs.astro.build/mcp`) for Astro, or `shadcn-ui` MCP if using shadcn primitives.
+1. Run:
 
-If any required MCP is missing or unauthenticated, **pause and guide the user to connect it globally** using the copy-paste configurations in [mcp-setup-guide.md](./references/mcp-setup-guide.md), then confirm after they reload/authenticate.
+   ```bash
+   node <path-to-this-skill>/scripts/check-mcp.mjs . --framework <astro|nextjs>
+   ```
+
+   Also inspect your active session MCP tools, because newly added servers require an IDE reload or OAuth sign-in before tools appear.
+
+2. Check these capabilities for the chosen stack:
+   - **Figma MCP** (`figma` / `figma-desktop`): **Required** when a Figma URL/file is provided, and **recommended for every design-to-code task** if the designer has a Figma source.
+   - **Browser / QA MCP** (`chrome-devtools` or `playwright`, or built-in browser tool): **Required** for inspecting live URLs, 4-viewport visual QA, and Lighthouse/PageSpeed 100 audits.
+   - **Astro Docs MCP** (`astro-docs`): **Required / strongly recommended** when stack is **Astro** (`mcp.docs.astro.build`).
+
+3. **Report MCP status cleanly to the user AND ask before proceeding if anything relevant is missing or unauthenticated:**
+   - Show which MCPs are connected vs missing (e.g., `chrome-devtools: connected`, `figma: missing`, `astro-docs: missing`).
+   - **If any relevant MCP is missing**, provide the exact global setup snippet from [mcp-setup-guide.md](./references/mcp-setup-guide.md) (Antigravity `~/.gemini/config/mcp_config.json`, Claude Code `-s user`, Cursor, or VS Code) and **explicitly ask the user**:
+     1. Connect the missing MCP(s) globally, complete any OAuth login, reload, and tell you to continue, **OR**
+     2. Explicitly confirm proceeding without them (using uploaded image/local assets and built-in skills).
+   - Never silently edit global home-directory config files without the user's permission.
 
 ## Phase 3: Inspect Design File
 
@@ -71,9 +85,15 @@ Using Figma MCP (preferred for Figma URLs) or Playwright / Chrome DevTools / def
    - Check the active package manager version first (`pnpm --version`, or `npm --version`), and write the real detected `"packageManager"` value (or omit it rather than guessing an old version).
    - When starting from scratch, scaffold with the official CLI (`pnpm create astro@latest` or `pnpm create next-app@latest` with `--yes` / non-interactive flags) OR run `pnpm init` followed by `pnpm add <runtime-pkgs>` and `pnpm add -D <dev-pkgs>` **without pinned historical versions** so npm resolves current latest releases (e.g., Astro 7+, Tailwind CSS v4+, Next.js 15/16+).
    - Include standard `"check"` / `"typecheck"`, `"lint"`, and `"format"` scripts alongside `"dev"`, `"build"`, and `"preview"`, and verify after installation with `pnpm outdated` or `pnpm dlx npm-check-updates`.
-3. Optionally install the matching framework guidance skill inside the project if helpful:
-   - Astro: `npx skills add zeon-studio/template-skills --skill astro-template-guidance`
-   - Next.js: `npx skills add zeon-studio/template-skills --skill nextjs-template-guidance`
+3. **Automatically install required project skills (framework guidance + Sitepins + `skill-creator`):**
+   Right after scaffolding the workspace, run the setup script once to install the matching framework guidance skill (`astro-template-guidance` for Astro, `nextjs-template-guidance` for Next.js), `sitepins-cms-setup`, and pinned `skill-creator` into `.agents/skills/`:
+
+   ```bash
+   node <path-to-this-skill>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
+   ```
+
+   *(Pass `--gitignore` if you want `.agents/skills/*` ignored instead of committed; `--framework` is also auto-detected when `astro.config.*` / `next.config.*` or `package.json` already exists.)*
+   Immediately read `.agents/skills/<framework>-template-guidance/SKILL.md` before writing configs or components.
 4. Follow [design-tokens-and-content.md](./references/design-tokens-and-content.md) to set up:
    - `src/config/theme.json` + `scripts/themeGenerator.{js,mjs}` -> `src/styles/generated-theme.css` (Tailwind CSS v4 `@theme`).
    - `src/config/config.json`, `menu.json`, `social.json` (plus `tsconfig.json` `@/*` / `@/components/*` / `@/partials/*` / `@/shortcodes/*` / `@/helpers/*` aliases).
@@ -98,17 +118,19 @@ Run a production build (`<pm> build`) and audit **Performance, Accessibility, Be
 
 ## Phase 7: Sitepins CMS Configuration
 
-Run the project readiness check and generate `.sitepins/config.json`, `public/.well-known/sitepins.json`, collection-only `.sitepins/schema/*.json`, and optional `.sitepins/snippet/*.json`. Install/follow `sitepins-cms-setup` (`npx skills add zeon-studio/template-skills --skill sitepins-cms-setup`) and [project-docs-and-cms.md](./references/project-docs-and-cms.md).
+Follow the installed `.agents/skills/sitepins-cms-setup/SKILL.md` (already installed in Phase 4; run `node <path-to-this-skill>/scripts/setup-project-skills.mjs .` if missing) and [project-docs-and-cms.md](./references/project-docs-and-cms.md) to verify readiness and generate `.sitepins/config.json`, `public/.well-known/sitepins.json`, collection-only `.sitepins/schema/*.json`, and optional `.sitepins/snippet/*.json`.
 
 ## Phase 8: `skill-creator`, `AGENTS.md`, Template Skill & Slash Command
 
-1. **Install `skill-creator` (pinned commit `e599fbcef8b361848e833ec5e3f5de10f450dac7` from `anthropics/claude-plugins-official`):**
+1. **Verify required base skills in `.agents/skills/` (`skill-creator` pinned at `e599fbcef8b361848e833ec5e3f5de10f450dac7`, `<framework>-template-guidance`, and `sitepins-cms-setup`):**
+
+   If not already installed in Phase 4, run:
 
    ```bash
-   node <path-to-this-skill>/scripts/setup-skill-creator.mjs .
+   node <path-to-this-skill>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
    ```
 
-   *(Pass `--gitignore` if you want `.agents/skills/skill-creator` added to `.gitignore`, or leave it committed so collaborators can run it too.)*
+   *(Use `--gitignore` if you want installed skills added to `.gitignore`, or leave them committed so collaborators can reuse them.)*
 2. Read `.agents/skills/skill-creator/SKILL.md` and use it to author the project-specific skill in `.agents/skills/<project-slug>-guide/SKILL.md` (with `references/` if complex), then validate it:
 
    ```bash
@@ -138,6 +160,6 @@ Only report completion after verifying:
 - [ ] GitHub repo created and pushed on `main` branch.
 - [ ] Lighthouse scores (Performance / Accessibility / Best Practices / SEO) reported with actual observed numbers.
 - [ ] `audit-template.mjs` passes with 0 errors (all content in `src/content/`, minimal `theme.json` tokens, valid `.sitepins/`).
-- [ ] `.agents/skills/skill-creator` is set up and `.agents/skills/<project-slug>-guide/SKILL.md` passes `quick_validate.py`.
+- [ ] `.agents/skills/skill-creator`, `.agents/skills/<framework>-template-guidance`, and `.agents/skills/sitepins-cms-setup` are installed, and `.agents/skills/<project-slug>-guide/SKILL.md` passes `quick_validate.py`.
 - [ ] `AGENTS.md` exists and links to `.agents/skills/<project-slug>-guide/SKILL.md`.
 - [ ] Designer has been clearly told their memorable slash commands (`/<project-slug>-guide` and `/design-to-code`).

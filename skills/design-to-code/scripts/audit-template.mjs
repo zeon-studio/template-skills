@@ -192,7 +192,7 @@ function validateContentAndSeo(root, isAstro, isNext, errors, warnings) {
   }
 }
 
-function validateDocsAndSkills(root, errors, warnings) {
+function validateDocsAndSkills(root, isAstro, isNext, errors, warnings) {
   const agentsPath = path.join(root, "AGENTS.md");
   if (!fs.existsSync(agentsPath)) {
     errors.push("Missing AGENTS.md at project root.");
@@ -214,13 +214,16 @@ function validateDocsAndSkills(root, errors, warnings) {
     return;
   }
 
-  const hasSkillCreator = fs.existsSync(
-    path.join(skillsRoot, "skill-creator/SKILL.md"),
-  );
-  if (!hasSkillCreator) {
-    warnings.push(
-      "Missing .agents/skills/skill-creator/SKILL.md (run setup-skill-creator.mjs to install pinned skill-creator).",
-    );
+  const requiredSkills = ["skill-creator", "sitepins-cms-setup"];
+  if (isAstro) requiredSkills.push("astro-template-guidance");
+  if (isNext) requiredSkills.push("nextjs-template-guidance");
+
+  for (const reqSkill of requiredSkills) {
+    if (!fs.existsSync(path.join(skillsRoot, reqSkill, "SKILL.md"))) {
+      errors.push(
+        `Missing .agents/skills/${reqSkill}/SKILL.md (run \`node <path-to-design-to-code>/scripts/setup-project-skills.mjs .\` to install required skills).`,
+      );
+    }
   }
 
   const skillDirs = fs
@@ -504,7 +507,7 @@ function main() {
   validateContentAndSeo(target, isAstro, isNext, errors, warnings);
   validateConfigsAndTheme(target, errors, warnings);
   validateStylesAndHardcodedHex(target, warnings);
-  validateDocsAndSkills(target, errors, warnings);
+  validateDocsAndSkills(target, isAstro, isNext, errors, warnings);
   validateSitepins(target, errors, warnings);
 
   for (const w of warnings) console.log(`⚠️  ${w}`);

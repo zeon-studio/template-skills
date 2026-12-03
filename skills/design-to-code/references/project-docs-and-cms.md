@@ -8,8 +8,7 @@ Every generated template must ship ready for non-technical editors (via **Sitepi
 
 Sitepins is a git-based headless CMS that reads content straight from `src/content/` and config from `src/config/`.
 
-> If available, install and follow the authoritative skill inside the project:
-> `npx skills add zeon-studio/template-skills --skill sitepins-cms-setup`
+> Use the installed `.agents/skills/sitepins-cms-setup/SKILL.md` (installed automatically via `setup-project-skills.mjs`; fallback `npx skills add zeon-studio/template-skills --skill sitepins-cms-setup`).
 
 ### Required Files
 
@@ -23,18 +22,6 @@ Sitepins is a git-based headless CMS that reads content straight from `src/conte
   "configs": ["src/config"],
   "customCommit": false,
   "arrangement": []
-}
-```
-
-> **Verified against `sp-core`:** Current Sitepins reads and writes **`customCommit`** (camelCase) directly — never use the legacy `"custom-commit"` key. If the Astro template uses `image()` Zod schemas with `src/assets/images/` instead of `public/images/`, set `"media": "src/assets/images"`. Also note: a non-empty `arrangement` replaces the auto-listed sidebar folders, so keep `"arrangement": []` unless intentionally organizing every visible folder.
-
-1. **`public/.well-known/sitepins.json`** (Sitepins CMS readiness manifest):
-
-```json
-{
-  "cms": "Sitepins",
-  "generator": "Sitepins CMS",
-  "version": "1.0.0"
 }
 ```
 
@@ -95,15 +82,15 @@ Sitepins is a git-based headless CMS that reads content straight from `src/conte
 
 ---
 
-## 2. Set Up `skill-creator` & Author the Template-Specific Skill
+## 2. Set Up Project Skills & Author the Template-Specific Skill
 
-Before creating the template's own skill, install Anthropics' `skill-creator` skill (pinned to commit `e599fbcef8b361848e833ec5e3f5de10f450dac7` from `anthropics/claude-plugins-official`) inside the template repository so the agent can follow its authoring standard and validate the skill with `quick_validate.py`:
+Install the framework guidance skill (`astro-template-guidance` for Astro or `nextjs-template-guidance` for Next.js), `sitepins-cms-setup`, and Anthropics' `skill-creator` (pinned to commit `e599fbcef8b361848e833ec5e3f5de10f450dac7` from `anthropics/claude-plugins-official`) automatically into `.agents/skills/`:
 
 ```bash
-node <path-to-design-to-code>/scripts/setup-skill-creator.mjs .
+node <path-to-design-to-code>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
 ```
 
-- **Git tracking choice:** Pass `--gitignore` if you want `.agents/skills/skill-creator` ignored in `.gitignore`, or omit `--gitignore` if you want `skill-creator` committed in the repository for anyone opening the repo later.
+- **Git tracking choice:** Pass `--gitignore` if you want `.agents/skills/skill-creator`, `.agents/skills/<framework>-template-guidance`, and `.agents/skills/sitepins-cms-setup` ignored in `.gitignore`, or omit `--gitignore` to commit them alongside `.agents/skills/<project-slug>-guide`. (`setup-skill-creator.mjs` remains available if installing only `skill-creator`.)
 - **Author using `skill-creator`:** Read `.agents/skills/skill-creator/SKILL.md` first, then create the dedicated template skill at:
 
 ```text
@@ -149,7 +136,7 @@ Create `AGENTS.md` at the root of the generated template repository (and optiona
 - **Minimal Theme Tokens:** Edit colors and fonts ONLY in `src/config/theme.json` (max 2 fonts, lean semantic palette). Never edit `src/styles/generated-theme.css` manually.
 - **Template Skill (Slash Command):** Before modifying pages, content schemas, components, styles, or Sitepins config, load the `<project-slug>-guide` skill at [`.agents/skills/<project-slug>-guide/SKILL.md`](./.agents/skills/<project-slug>-guide/SKILL.md) (or type `/<project-slug>-guide`).
 - **Framework Guidance:** Follow `.agents/skills/<framework>-template-guidance/SKILL.md` and connect to the framework docs MCP (e.g. `.mcp.json` Astro Docs) before framework-level changes.
-- **CMS Sync:** Whenever adding a new collection or frontmatter field in `src/content/`, update `.sitepins/schema/` to match.
+- **CMS Sync:** Follow `.agents/skills/sitepins-cms-setup/SKILL.md` whenever adding a new collection or frontmatter field in `src/content/`, and update `.sitepins/schema/` to match.
 - **Git Branch Rule:** Always work directly on the `main` branch (`git pull --rebase origin main`, test/build cleanly, commit and push to `main`).
 
 <!-- END:template-agent-rules -->

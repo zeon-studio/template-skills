@@ -8,20 +8,25 @@ Before extracting a Figma design or running live browser/PageSpeed checks, verif
 | --- | --- | --- | --- |
 | **Figma Design** | `figma` (`https://mcp.figma.com/mcp`) or `figma-desktop` (`http://127.0.0.1:3845/mcp`) | Read frames, layout specs, screenshots, typography, colors, and SVG/image assets | Whenever the design source is a Figma URL/file |
 | **Browser & QA** | `playwright` (`@playwright/mcp@latest`) or `chrome-devtools` (`chrome-devtools-mcp@latest`) | Inspect live design references, test 4 responsive viewports, run Lighthouse audits | Whenever inspecting a URL, testing live UI, or running PageSpeed audits (unless built-in browser tool is already present) |
-| **Astro Docs** | `astro-docs` (`https://mcp.docs.astro.build/mcp`) | Query live Astro 6/7 docs (`astro.config`, Fonts API, Content Collections) | Strongly recommended for Astro templates |
-| **UI Primitives** | `shadcn-ui` (`npx -y shadcn@latest mcp`) | Inspect/add accessible components if using shadcn | Optional (Next.js / React islands) |
+| **Astro Docs** | `astro-docs` (`https://mcp.docs.astro.build/mcp`) | Query live Astro 6/7 docs (`astro.config`, Fonts API, Content Collections) | Recommended / expected for Astro templates |
 
 ## 2. Preflight Check Workflow
 
-1. Inspect your available tools in this conversation.
+1. Run the safe, read-only MCP preflight check (inspects only server names across global IDE configs and workspace `.mcp.json`, never prints secrets):
+
+   ```bash
+   node <path-to-design-to-code>/scripts/check-mcp.mjs . --framework <astro|nextjs>
+   ```
+
+2. Compare that report with the MCP tools actually active in your current session:
    - Do you have Figma tools (e.g., `get_design_context`, `get_screenshot`, `get_metadata`)?
    - Do you have browser/Playwright/Chrome DevTools tools (or a built-in browser subagent)?
-   - If building Astro, do you have the Astro Docs MCP (`search_astro_docs` or similar)?
-2. **If a required MCP is missing or returns an authentication error:**
-   - **Do NOT guess design measurements from memory.**
-   - Pause and present the exact global configuration snippet below for the user's AI client so they only have to configure it **once globally** across all projects.
-   - Ask the user to add it, complete any OAuth sign-in (for Figma), restart/reload their IDE/CLI, and reply once connected.
-   - **Fallback (only if the user cannot connect Figma MCP):** Ask them to export high-res frame PNGs (desktop + mobile) and SVG icons/logos into a local folder (e.g. `design-assets/`) so you can inspect the images and CSS values directly.
+   - If building Astro, is `astro-docs` connected?
+3. **Report status and ask the user if any relevant MCP is missing or unauthenticated (even if the user pasted a screenshot like `design.png`):**
+   - Tell the user clearly what is connected vs missing (e.g., `chrome-devtools ✅`, `figma ❌`, `astro-docs ❌`).
+   - Present the global config snippet below for their AI client so they only configure it **once globally** across all projects.
+   - Ask whether they want to **(a) pause and connect the missing MCP(s)** (plus complete Figma OAuth & reload) OR **(b) proceed with local screenshots/assets & built-in framework skills**.
+   - **Never guess Figma measurements from memory** when a Figma link is used, and **never silently modify global `~/.gemini/...`, `~/.claude.json`, or `~/.cursor/...` files without explicit user approval**.
 
 ## 3. Global MCP Configuration by AI Client
 
