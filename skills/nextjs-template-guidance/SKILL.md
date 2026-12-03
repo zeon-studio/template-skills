@@ -1,41 +1,32 @@
 ---
 name: nextjs-template-guidance
-description: Use this skill whenever you need to understand how the template works, including adding new pages, managing content, configuring pages, using components, understanding project architecture, using scripts, or styling and theming. Use it for ANY question related to the structure, usage, and customization of the project template.
+description: Use this skill when working with a Next.js template (such as Nextplate or Themefisher Next.js themes) — adding App Router routes (src/app/) or markdown pages, managing Markdown/MDX content (src/content/), configuring site/menu/social/SEO JSON files, building or editing React components and partials, running dev/build/llms scripts, or customizing Tailwind CSS v4 and theme.json tokens. Make sure to use this skill for ANY question or task about the structure, usage, or customization of a Next.js template.
 ---
 
-# Template Guidance
+# Next.js Template Guidance
 
-This skill acts as the unified handbook for the template. It uses the progressive disclosure pattern to keep context lean. 
+Unified handbook for Next.js App Router Themefisher templates (Next.js + Tailwind CSS v4 + Markdown/MDX). Uses progressive disclosure so you only load the reference needed for the task.
 
-Depending on the user's specific request, **you MUST use the `view_file` tool to read the appropriate reference document** from the `references/` directory before proceeding.
+> **Verify before editing:** Templates vary across releases. Always inspect the target repo's actual files rather than assuming example paths or component names exist unchanged.
+>
+> **Package manager:** `<pm>` stands for the project's package manager (`pnpm` by default in Themefisher templates). Detect it from `package.json`'s `packageManager` field or lockfile (`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock`/`bun.lockb`) before running commands. See `references/script-usage.md`.
 
 ## Routing Guide
 
-Read the specific file in `references/` based on the user's request:
+Read the matching file in `references/` before acting:
 
-- **Adding a new page, route, or section:** 
-  Read: `references/adding-new-pages.md`
+| Request | Read |
+| --- | --- |
+| Add a page, App Router route, or section | `references/adding-new-pages.md` |
+| Use, edit, or create React components and partials | `references/component-usage.md` |
+| Add or edit Markdown/MDX content and frontmatter | `references/content-management.md` |
+| Configure site settings, menus, social links, or SEO | `references/page-configuration.md` |
+| Understand folder layout, data flow, and generated files | `references/project-architecture.md` |
+| Detect package manager and run dev/build/generator scripts | `references/script-usage.md` |
+| Customize Tailwind v4 styles, dark mode, or `theme.json` | `references/styling-and-theming.md` |
 
-- **Using, modifying, or understanding UI components (e.g. BlogCard, SeoMeta):** 
-  Read: `references/component-usage.md`
+## Steps
 
-- **Adding, editing, or updating markdown/MDX content (blog posts, etc.):** 
-  Read: `references/content-management.md`
-
-- **Configuring site settings, navigation, social links, or SEO (config.json, menu.json):** 
-  Read: `references/page-configuration.md`
-
-- **Understanding the high-level codebase structure or data flow:** 
-  Read: `references/project-architecture.md`
-
-- **Running custom pnpm scripts (dev, build, generators):** 
-  Read: `references/script-usage.md`
-
-- **Customizing styles, Tailwind CSS v4, dark mode, or the theme engine:** 
-  Read: `references/styling-and-theming.md`
-
-## Instructions
-
-1. Identify the domain of the user's request.
-2. View the corresponding reference markdown file in `references/` relative to this skill.
-3. Follow the instructions within that reference file.
+1. Identify the task domain from the table above and read the corresponding reference file.
+2. Inspect the relevant directories/configs in the target repository to confirm exact paths and conventions.
+3. Follow the patterns and guardrails in that reference file.

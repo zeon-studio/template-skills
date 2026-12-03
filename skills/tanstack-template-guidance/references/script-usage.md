@@ -1,25 +1,45 @@
 # Script Usage
 
-This skill explains the `pnpm` commands and custom Node scripts available in this TanStack Start template.
+This reference covers package manager detection, common commands, and custom Node scripts in TanStack Start templates.
 
 > [!IMPORTANT]
-> **Script Verification Required:** Because this skill is used across multiple templates, the commands below are **JUST EXAMPLES**. Scripts may be missing, renamed, or do different things. **You MUST ALWAYS read `package.json` (and list `scripts/`) before running anything or assuming its behaviour.**
+> **Script Verification Required:** Because this skill is used across multiple templates, the commands below are **EXAMPLES**. Scripts may be missing, renamed, or behave differently. **Always read `package.json` (and list `scripts/`) before running anything or assuming behavior.**
 
-## Example pnpm Commands (Verify Before Use)
+## Package Manager Detection
 
-### `pnpm dev`
+Detect `<pm>` before running any command rather than assuming `pnpm`:
+
+1. Check `package.json` for a `"packageManager"` field (authoritative if present).
+2. Otherwise check the project root for a lockfile:
+   - `pnpm-lock.yaml` → `pnpm`
+   - `package-lock.json` → `npm`
+   - `yarn.lock` → `yarn`
+   - `bun.lock` / `bun.lockb` → `bun`
+3. If no lockfile exists yet, default to `pnpm`.
+
+Remember that `npm` requires `npm run <script>` for custom scripts, while `pnpm`, `yarn`, and `bun` accept `<pm> <script>`.
+
+## Example Commands (Verify in `package.json`)
+
+### `<pm> dev`
+
 Starts the local dev server (Vite, or Rsbuild depending on the template).
+
 - The TanStack Router plugin watches `src/routes/` and regenerates `routeTree.gen.ts` on every file add/rename.
 - Templates with a theming pipeline also run a generator in watch mode so `theme.json` edits hot-reload.
 
-### `pnpm build`
+### `<pm> build`
+
 Builds for production — client bundle plus the server build used for SSR.
+
 - Generator scripts (theme, search index) normally run **before** the bundler so generated assets exist at build time.
 
-### `pnpm start` / `pnpm serve` / `pnpm preview`
+### `<pm> start` / `<pm> serve` / `<pm> preview`
+
 Runs the built output locally. Because Start is a full-stack framework, this boots a **server**, not just a static file host. Check which name the template uses.
 
 ### Content-collections builds
+
 If the template uses `content-collections`, its build step runs as part of dev/build and regenerates typed content imports. New markdown files may require a dev-server restart to appear.
 
 ## Generated files — never edit by hand
@@ -37,6 +57,6 @@ TanStack Start builds against a runtime adapter for the host — Node, Cloudflar
 
 ## Common Mistakes / What NOT to do
 
-- **DO NOT** run `npx vite dev` directly. It bypasses the template's generator scripts and produces broken CSS variables or a stale search index. Use `pnpm dev`.
-- **DO NOT** hand-edit generated files; they're overwritten on the next run.
-- **DO NOT** assume `pnpm build` yields a static site — Start produces a server build unless the template explicitly prerenders.
+- **DO NOT** run bare `npx vite dev` when `package.json` wraps generator scripts — it bypasses the template's generators and leaves CSS variables or the search index stale. Use `<pm> dev`.
+- **DO NOT** hand-edit generated files; they are overwritten on the next run.
+- **DO NOT** assume `<pm> build` yields a static site — Start produces a server build unless the template explicitly prerenders.

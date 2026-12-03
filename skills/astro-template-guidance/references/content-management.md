@@ -18,11 +18,11 @@ Common examples often found here include:
 - **Pages**: `src/content/pages/`
 - **Taxonomies**: E.g., `src/content/categories/`, `src/content/tags/`
 
-## Frontmatter Schema (`content.config.ts`)
+## Frontmatter Schema (`src/content.config.ts`)
 
-Unlike simpler systems, this template enforces strict frontmatter validation using Zod in `src/content.config.ts`. If a markdown file's frontmatter does not match the schema defined in `content.config.ts`, the Astro build will fail.
+Unlike simpler systems, this template validates frontmatter with Zod in `src/content.config.ts` (using `defineCollection` from `astro:content`, `glob` from `astro/loaders`, and `z` from `astro/zod` in Astro 6 or `astro:content` in Astro 5). If a markdown file's frontmatter violates the schema, the Astro build fails.
 
-**Always check `src/content.config.ts` for the exact required fields for a given collection.**
+**Always read `src/content.config.ts` for the exact required fields and types for a given collection.**
 
 Common fields often include:
 
@@ -35,8 +35,8 @@ Common fields often include:
 ## File Naming Conventions
 
 - Use kebab-case for filenames: `my-new-post.md`
-- The filename (without extension) becomes the URL slug (e.g., `/blog/my-new-post`).
-- For index pages of a folder, use `_index.md`.
+- The filename (without extension) usually becomes the URL slug (e.g., `/blog/my-new-post`), depending on `src/content.config.ts` and the route's `getStaticPaths`.
+- For folder/section index pages, check the existing folder convention first — Themefisher Astro templates commonly use `-index.md` (or `_index.md` / `index.md` in some templates).
 
 ## Image Handling
 

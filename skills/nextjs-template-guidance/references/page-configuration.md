@@ -14,7 +14,9 @@ The primary configuration files are located in `src/config/`. These are JSON fil
 Common examples often found here include:
 
 ### `src/config/config.json`
+
 This is the master configuration file for the site.
+
 - **`site`**: Contains basic site info like `title`, `base_url`, `favicon`, `logo` paths, and logo dimensions.
 - **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light), and `pagination` limits.
 - **`params`**: Contains global parameters like `contact_form_action` and `copyright` text.
@@ -22,21 +24,27 @@ This is the master configuration file for the site.
 - **`llms`**: Configuration for generating LLM-friendly text files (e.g., `llms.txt`).
 
 ### `src/config/menu.json`
+
 Controls the header and footer navigation menus.
+
 - **`main`**: Array of objects for the header menu (`name`, `url`). Supports nested menus.
 - **`footer`**: Array of objects for footer links.
 
 ### `src/config/social.json`
+
 Contains links to social media profiles. Used by the `<Social />` component.
+
 - Keys include `facebook`, `twitter`, `instagram`, `github`, `linkedin`, etc.
 - Set the value to a valid URL or leave it empty to hide the icon.
 
 ### `src/config/theme.json`
-Controls the colors and fonts. (See the `styling-and-theming` skill for detailed instructions).
+
+Controls colors and fonts. See `references/styling-and-theming.md` for details.
 
 ## SEO Metadata
 
 SEO is handled dynamically, with fallbacks:
+
 1. **Per-Page Basis**: Defined in the frontmatter of individual markdown files (`title`, `meta_title`, `description`, `image`).
 2. **Global Fallback**: If a specific page lacks SEO fields, the system falls back to `config.json` -> `metadata`.
 

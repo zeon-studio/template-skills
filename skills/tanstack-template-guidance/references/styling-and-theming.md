@@ -7,7 +7,7 @@ These templates use **Tailwind CSS v4** together with a custom **dynamic theming
 
 ## Theming engine (`theme.json`)
 
-A Node script (commonly `scripts/themeGenerator.mjs`) reads `src/config/theme.json` and emits CSS variables into a generated stylesheet (e.g. `src/styles/generated-theme.css`). It runs automatically during `pnpm dev` and `pnpm build`.
+A Node script (commonly `scripts/themeGenerator.mjs`) reads `src/config/theme.json` and emits CSS variables into a generated stylesheet (e.g. `src/styles/generated-theme.css`). It runs automatically during `<pm> dev` and `<pm> build`.
 
 ### Changing colors
 

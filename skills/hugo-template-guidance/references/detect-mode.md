@@ -16,7 +16,7 @@ If all of the following are true:
 - `exampleSite/hugo.toml` is the active Hugo config
 - `themes/<theme>/layouts/home.html` does **not** exist
 
-then treat the repository as **theme-setup**, not **project-setup**. So Before running `<pm> project-setup` or `<pm> dev` ask user if they want to delete the `themes/` directory and run `<pm> project-setup` to convert to project-setup, deleting `themes/` is required otherwise when running `<pm> project-setup`, it will detect current mode as `project-setup` which is false.
+then treat the repository as **theme-setup**, not **project-setup**. Before running `<pm> project-setup` or `<pm> dev`, ask the user if they want to delete the `themes/` directory and run `<pm> project-setup` to convert to project-setup — removing the stale `themes/` folder is required so `<pm> project-setup` does not falsely detect `project-setup` mode.
 
 ## Always work in `project-setup` mode
 

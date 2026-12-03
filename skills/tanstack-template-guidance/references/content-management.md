@@ -8,6 +8,7 @@ This skill explains how markdown content is managed in a TanStack Start template
 
 > [!IMPORTANT]
 > **Content Verification Required:** You MUST determine which approach this template uses *before* creating or editing content. Check, in order:
+>
 > 1. Is there a `content-collections.ts` at the repo root? → build-time collections
 > 2. Does `package.json` list `@content-collections/core`, `gray-matter`, `unified`, or an MDX plugin?
 > 3. Grep `src/` for `gray-matter`, `import.meta.glob`, or `createServerFn` reading files
@@ -61,6 +62,7 @@ If the template uses `content-collections`, its transform/schema is the **author
 - Kebab-case filenames: `my-new-post.md`
 - The filename usually becomes the URL slug, consumed by a `$slug.tsx` route
 - Check how the route derives the slug before renaming files — some templates use a frontmatter `slug` field instead
+- For folder/section index pages, check the existing folder convention first (`-index.md`, `_index.md`, or `index.md`)
 
 ## Image Handling
 

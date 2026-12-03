@@ -27,12 +27,14 @@ Themefisher/Gethugothemes templates ship an installed guidance skill inside the 
 
 Do not assume it's present — check first, install if not:
 
-1. **Detect the framework** (`astro.config.*` → astro, `next.config.*` → nextjs, `config.toml`/`hugo.*` → hugo, a bundler config **plus** `routeTree.gen.ts`/`routes/__root.tsx` → tanstack).
+1. **Detect the framework** (`astro.config.*` → astro, `next.config.*` → nextjs, `config.toml`/`hugo.*`/`config/_default/hugo.*` → hugo, a bundler config **plus** `routeTree.gen.ts`/`routes/__root.tsx` → tanstack).
 2. **Check for the skill** at `.agents/skills/<framework>-template-guidance/`.
 3. **If missing, install it** from the `template-skills` repo, then read it:
+
    ```bash
    npx skills add zeon-studio/template-skills --skill astro-template-guidance   # or nextjs-/tanstack-/hugo-template-guidance
    ```
+
    Pick the one matching the detected framework. (This is the same command used to install this Sitepins skill.)
 4. **Only fall back** to reading raw sources if install isn't possible: Astro → `src/content.config.ts`; Next.js → the content parser (`src/lib/contentParser.ts` or similar); TanStack Start → `content-collections.ts` or the loader that reads markdown; Hugo → `config/_default/languages.toml` for `contentDir`.
 
@@ -50,7 +52,7 @@ Do not assume it's present — check first, install if not:
 ## Per-framework readiness
 
 | | **Astro** (`astroplate`) | **Next.js** (`nextplate`) | **TanStack Start** | **Hugo** (`hugoplate`) |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Content dir | `src/content/` | `src/content/` | `src/content/` | language `contentDir`, e.g. `content/english/` (or `exampleSite/content/english/` for theme repos) |
 | Media dir | `public/images/` | `public/images/` | `public/images/` | `assets/images/` |
 | Media public base | `public` | `public` | `public` | `static` (or `exampleSite/static`) |
@@ -70,8 +72,8 @@ src/content/
 ├── pages/{name}.md        # static pages (privacy, terms, ...)
 ├── blog/{post}.md
 ├── authors/{author}.md
-├── about/index.md
-└── contact/index.md
+├── about/-index.md          # (or index.md)
+└── contact/-index.md        # (or index.md)
 ```
 
 For **Hugo**, mirror the existing language tree instead (`content/english/blog/`, `content/english/authors/`, `content/english/sections/`, `content/english/about/_index.md`), and follow that repo's `content-management.md`.
@@ -79,6 +81,7 @@ For **Hugo**, mirror the existing language tree instead (`content/english/blog/`
 ## Frontmatter patterns (verify against the template's existing files / guidance skill)
 
 **Homepage** (nested sections):
+
 ```yaml
 ---
 banner:
@@ -95,6 +98,7 @@ features:
 ```
 
 **Reusable section** (`sections/{name}.md`) — add `build: { render: "never" }` on Hugo:
+
 ```yaml
 ---
 enable: true
@@ -106,6 +110,7 @@ button: { enable: true, label: "Call to Action", link: "/action" }
 ```
 
 **Blog post**:
+
 ```yaml
 ---
 title: "Post Title"
@@ -122,6 +127,7 @@ Post body in Markdown...
 ```
 
 **Author**:
+
 ```yaml
 ---
 title: "Author Name"
@@ -135,6 +141,7 @@ Bio in Markdown...
 ```
 
 **Static page**:
+
 ```yaml
 ---
 title: "Page Title"
@@ -161,6 +168,7 @@ For each piece of hardcoded content:
 ### Conversion rules
 
 MUST:
+
 - ✅ Store all editable content in the framework's content folder as frontmatter files.
 - ✅ YAML frontmatter for structured data, Markdown body for prose.
 - ✅ Consistent field naming (`title`, `description`, `image`, `button`, `enable`, ...).
@@ -168,6 +176,7 @@ MUST:
 - ✅ Images via the framework's convention (`/images/...`; Hugo image module partial).
 
 MUST NOT:
+
 - ❌ Leave editable content hardcoded in components/`layouts`.
 - ❌ Keep content in `src/data/`, `src/config/`, or arbitrary `.ts`/`.js` exports.
 - ❌ Apply one framework's paths to another (see the table).

@@ -1,45 +1,53 @@
 # Script Usage
 
-This skill explains the custom Node.js scripts and `pnpm` commands available in this Astro template ecosystem.
+This reference covers package manager detection, common commands, and custom Node.js scripts in Astro templates.
 
 > [!IMPORTANT]
-> **Script Verification Required:** Because this skill is used across multiple templates, the scripts and `pnpm` commands listed below are **JUST EXAMPLES**. The actual scripts may be missing, renamed, or perform different tasks depending on the specific template. **You MUST ALWAYS verify the available scripts by reading `package.json` and checking the `scripts/` directory before executing them or assuming their behavior.**
+> **Script Verification Required:** Because this skill is used across multiple templates, the scripts and commands below are **EXAMPLES**. Scripts may be missing, renamed, or behave differently in a given repo. **Always read `package.json` and inspect `scripts/` before executing commands or assuming behavior.**
 
-## Example pnpm Commands (Verify Before Use)
+## Package Manager Detection
 
-### `pnpm dev`
+Detect `<pm>` before running any command rather than assuming `pnpm`:
+
+1. Check `package.json` for a `"packageManager"` field (authoritative if present).
+2. Otherwise check the project root for a lockfile:
+   - `pnpm-lock.yaml` → `pnpm`
+   - `package-lock.json` → `npm`
+   - `yarn.lock` → `yarn`
+   - `bun.lock` / `bun.lockb` → `bun`
+3. If no lockfile exists yet, default to `pnpm`.
+
+Remember that `npm` requires `npm run <script>` for custom scripts, while `pnpm`, `yarn`, and `bun` accept `<pm> <script>`.
+
+## Example Commands (Verify in `package.json`)
+
+### `<pm> dev`
 
 Starts the local development server.
 
-- **What it does**: Concurrently runs `astro dev` alongside watch scripts. It executes `themeGenerator.js --watch` to hot-reload CSS changes when `theme.json` is modified, and runs `jsonGenerator.js` to ensure the search index is up-to-date.
+- **What it does**: Typically runs `astro dev` alongside watch scripts — `themeGenerator.js --watch` to regenerate CSS variables when `theme.json` changes, and `jsonGenerator.js` to keep the search index up to date.
 
-### `pnpm build`
+### `<pm> build`
 
 Compiles the application for production.
 
-- **What it does**: Sequentially runs `themeGenerator.js` and `jsonGenerator.js` to ensure all generated assets are ready _before_ triggering the `astro build` command, followed by `llmsGenerator.js`.
+- **What it does**: Runs generator scripts (`themeGenerator.js`, `jsonGenerator.js`) before `astro build`, followed by post-build generators such as `llmsGenerator.js` if configured.
 
-### `pnpm check`
+### `<pm> check`
 
-Runs Astro's TypeScript checker.
+Runs Astro's TypeScript and content-collection checker (`astro check`).
 
-- **What it does**: Validates types across the project, including frontmatter types derived from `content.config.ts`.
+### `<pm> remove-darkmode`
 
-### `pnpm remove-darkmode`
-
-A utility script to strip dark mode capabilities from the template.
-
-- **What it does**: Runs `scripts/removeDarkmode.js` and formats the code.
+Optional utility script in templates that include it: runs `scripts/removeDarkmode.js` and formats the codebase to strip dark mode support permanently (confirm with the user before running).
 
 ## The `scripts/` Directory
 
-The custom logic is housed in the `scripts/` folder.
-
-- **`themeGenerator.js`**: Reads `src/config/theme.json` and outputs CSS variables into `src/styles/generated-theme.css`. Must never be bypassed.
-- **`jsonGenerator.js`**: Scans the markdown content (defined in `config.json` -> `settings.searchable_folders`) and compiles it into a `search.json` file used by the search component.
-- **`llmsGenerator.js`**: Reads the output HTML (or markdown) and generates standard `llms.txt` files for AI ingestion, adhering to the configuration in `config.json` -> `llms`.
+- **`themeGenerator.js`**: Reads `src/config/theme.json` and emits CSS variables into `src/styles/generated-theme.css`.
+- **`jsonGenerator.js`**: Scans searchable markdown folders (`config.json` → `settings.searchable_folders`) and builds `search.json`.
+- **`llmsGenerator.js`**: Generates `llms.txt` / `llms-full.txt` based on `config.json` → `llms`.
 
 ## Common Mistakes / What NOT to do
 
-- **DO NOT** run standard Astro commands like `npx astro dev` directly. Doing so bypasses the theme and JSON generation scripts, resulting in broken CSS variables and non-functional search. Always use `pnpm dev`.
-- **DO NOT** manually edit the output files of these scripts (e.g., `search.json`, `generated-theme.css`, `llms.txt`). They will be overwritten on the next run. Edit the source content or configuration files instead.
+- **DO NOT** run bare `npx astro dev` or `astro build` when `package.json` wraps generator scripts — doing so skips `themeGenerator.js` and `jsonGenerator.js`, leaving CSS tokens stale and search broken.
+- **DO NOT** manually edit generated outputs (`search.json`, `generated-theme.css`, `llms.txt`); they are overwritten on the next run. Edit the source config or content files instead.

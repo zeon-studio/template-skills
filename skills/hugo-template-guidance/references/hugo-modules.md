@@ -15,7 +15,7 @@ Hugo Modules (`https://github.com/gethugothemes/hugo-modules`) provide most non-
 
 2. Run `<pm> update-modules` to fetch the module and rewrite `go.mod`/`go.sum`.
 3. Restart the dev server (`npx kill-port 1313 -y && <pm> dev`).
-4. Use the partials/shortcodes/config the module adds — check the module's source (URL is the `path` value) for its partial names, shortcode names, and any `params`/`config` block it expects in `config/_default/params.toml` or similar and what kind of data it expects accoding to its docs (e.g. `images` module's `image` partial expects a dict with `Src`, `Alt`, `Loading`, `Class`, and `DisplayXL` keys).
+4. Use the partials/shortcodes/config the module adds — check the module's source (URL is the `path` value) for its partial names, shortcode names, any `params`/`config` block it expects in `config/_default/params.toml`, and the data shape it expects according to its docs (e.g. the `images` module's `image` partial expects a dict with `Src`, `Alt`, `Loading`, `Class`, and `DisplayXL` keys).
 
 ## Disable or delete a module
 

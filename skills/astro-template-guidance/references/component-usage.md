@@ -19,7 +19,7 @@ Common examples often found here include:
 - `Base.astro` (the root HTML layout)
 - `Header.astro`
 - `Footer.astro`
-- `BlogCard.tsx`
+- `BlogCard.astro` (or `.tsx` — check the actual file extension)
 - `ThemeSwitcher.tsx`
 
 ## Astro vs. React Components (Islands Architecture)

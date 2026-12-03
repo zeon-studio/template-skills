@@ -89,7 +89,7 @@ Use when adding a new block to the homepage or any other page that's toggled on/
 
 ## Navigation
 
-Surface a page (Recipes 1 & 2) via `config/_default/menus.en.toml` (don't hardcode links), if not exists find it on other places.
+Surface a page (Recipes 1 & 2) via `config/_default/menus.en.toml` (check `config/_default/` or `hugo.toml` if menus live elsewhere — don't hardcode links):
 
 ```toml
 [[main]]
@@ -102,7 +102,7 @@ name = "My New Page"   url = "/my-new-page"   weight = 5   # parent = "Pages" to
 
 ## DO NOT
 
-- Use legacy paths — `_partials/`, `home.html`, top-level `baseof.html`.
+- Use legacy template paths (`partials/`, `index.html`, `_default/baseof.html`) — Hugo 0.146+ uses `_partials/`, `home.html`, and top-level `baseof.html`.
 - Create or edit files directly under `themes/<theme>/layouts/` — add new templates/sections/components or override existing ones under root `layouts/` at the same relative path.
 - Add a `layout:` frontmatter field that doesn't match an existing/new `layouts/<name>.html` (Recipe 1) — Hugo silently falls back to the default template.
 - Omit `{{ define "main" }}` — page renders with no head/header/footer/SEO.

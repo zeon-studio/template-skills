@@ -1,6 +1,6 @@
 ---
 name: sitepins-cms-setup
-description: Use this skill to configure a project (repository) for the Sitepins git-based headless CMS by generating the `.sitepins/` folder — `config.json`, content `schema/*.json`, reusable `snippet/*.json`, and sidebar `arrangement`. Use it whenever the user asks to "set up Sitepins", "add Sitepins to this repo", "create Sitepins schemas/snippets/config", "configure the CMS", "generate .sitepins", or wants any Sitepins settings/schema/snippet file authored for a static-site project (Astro, Next.js, TanStack Start, Hugo, Eleventy, Jekyll, etc.).
+description: Use this skill to configure a project (repository) for the Sitepins git-based headless CMS by generating `.sitepins/` (`config.json`, content `schema/*.json`, reusable `snippet/*.json`, and sidebar `arrangement`) and auditing/converting hardcoded content into content-folder frontmatter files. Use it whenever the user asks to "set up Sitepins", "add Sitepins to this repo", "make this repo CMS-ready", "create Sitepins schemas/snippets/config", "configure the CMS", "generate .sitepins", or wants any Sitepins settings/schema/snippet file authored for a static-site project (Astro, Next.js, TanStack Start, Hugo, Eleventy, Jekyll, etc.).
 ---
 
 # Sitepins CMS Setup
@@ -28,7 +28,7 @@ Normally a user clicks through the Sitepins web UI to produce these files. **Thi
 
 ## Workflow
 
-1. **Detect the framework** — `astro.config.*` → astro, `next.config.*` → nextjs, `config.toml`/`hugo.*` → hugo (`exampleSite/` present → `hugo_examplesite`), a bundler config (`vite.config.*`/`rsbuild.config.*`/`app.config.*`) **plus** routing evidence (`routeTree.gen.ts` or `routes/__root.tsx`) → tanstack.
+1. **Detect the framework** — `astro.config.*` → astro, `next.config.*` → nextjs, `config.toml`/`hugo.*`/`config/_default/hugo.*` → hugo (`exampleSite/` present → `hugo_examplesite`), a bundler config (`vite.config.*`/`rsbuild.config.*`/`app.config.*`) **plus** routing evidence (`routeTree.gen.ts` or `routes/__root.tsx`) → tanstack.
 2. **Load the template's guidance skill** — Astro, Next.js, TanStack Start, and Hugo store and load content differently, so the repo's own `.agents/skills/<framework>-template-guidance/` is the authoritative content model. **If it isn't installed, install it first:** `npx skills add zeon-studio/template-skills --skill <framework>-template-guidance`.
 3. **Check CMS readiness** — Sitepins can only manage content that lives in the content folder as frontmatter files. If the template hardcodes content in components/config/`src/data`, it is **not ready**: convert it to a content-folder-driven structure before configuring anything. → `references/cms-readiness.md`
 4. **Map folders → `config.json`** using framework conventions. → `references/config-setup.md`
@@ -56,6 +56,7 @@ Read the reference file that matches the task before writing any JSON:
 ## Reference: a complete `.sitepins/` for an Astro project
 
 `config.json`
+
 ```json
 {
   "content": "src/content",
@@ -68,6 +69,7 @@ Read the reference file that matches the task before writing any JSON:
 ```
 
 `schema/blog.json` (derived from a real `src/content/blog/*.md`)
+
 ```json
 {
   "file": "src/content/blog/example-post.md",
@@ -85,6 +87,7 @@ Read the reference file that matches the task before writing any JSON:
 ```
 
 `snippet/button.json`
+
 ```json
 { "label": "Button", "schema": [], "code": "<Button label=\"\" href=\"\" />\n" }
 ```

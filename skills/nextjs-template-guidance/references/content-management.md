@@ -12,6 +12,7 @@ Content is primarily driven by Markdown (`.md`) and MDX (`.mdx`) files located i
 ## Example Content Structure (Verify Before Use)
 
 Common examples often found here include:
+
 - **Blog Posts**: `src/content/blog/`
 - **Authors**: `src/content/authors/`
 - **Pages**: `src/content/pages/`
@@ -22,12 +23,14 @@ Common examples often found here include:
 Every markdown file must start with YAML frontmatter.
 
 ### Required Fields for Blog Posts (`src/content/blog/`)
+
 - `title`: String. The main title of the post.
 - `date`: ISO Date string (e.g., `2022-04-04T05:00:00Z`).
 - `description`: String. Short summary used for lists and SEO.
 - `image`: String. Path to the cover image (starts with `/images/`).
 
 ### Optional Fields
+
 - `meta_title`: String. Used for SEO if different from `title`.
 - `categories`: Array of strings (e.g., `["Application", "Data"]`).
 - `tags`: Array of strings (e.g., `["nextjs", "tailwind"]`).
@@ -38,7 +41,7 @@ Every markdown file must start with YAML frontmatter.
 
 - Use kebab-case for filenames: `my-new-post.md`
 - The filename (without extension) becomes the URL slug (e.g., `/blog/my-new-post`).
-- For index pages of a folder, use `_index.md`.
+- For folder/section index pages, check the existing folder convention first — Themefisher Next.js templates commonly use `-index.md` (or `_index.md` / `index.md` in some templates).
 
 ## Image Handling
 

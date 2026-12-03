@@ -35,14 +35,14 @@ export const getPost = createServerFn({ method: 'GET' })
   })
 ```
 
-Use a server function whenever the work involves the database, auth, environment variables, secrets, or the filesystem — including reading markdown off disk.
+Use a server function whenever the work involves the database, auth, environment variables, secrets, or the filesystem — including reading markdown off disk. Note: stable `@tanstack/react-start` uses `.validator(...)`, while some older RC templates use `.inputValidator(...)` — match what existing server functions in the repo use.
 
 Server functions can be called from loaders, components, and handlers alike.
 
 ## Choosing between them
 
 | Need | Use |
-|---|---|
+| --- | --- |
 | Data for a route, available before render | Route `loader` |
 | Database / auth / env / `fs` access | `createServerFn` (call it from the loader) |
 | Mutation triggered by user action | `createServerFn`, called from the component |

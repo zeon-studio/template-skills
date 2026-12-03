@@ -53,7 +53,7 @@ This template leverages the Astro Content Collections API:
 
 ## Build Pipeline Architecture
 
-When `pnpm dev` or `pnpm build` is executed, the `package.json` scripts trigger `concurrently` or sequential execution of:
+When `<pm> dev` or `<pm> build` runs (see `references/script-usage.md` for package manager detection), `package.json` scripts typically orchestrate:
 
 1. `node scripts/themeGenerator.js` -> Compiles `theme.json` to `generated-theme.css`.
 2. `node scripts/jsonGenerator.js` -> Often generates a search index (`search.json`) from markdown files.

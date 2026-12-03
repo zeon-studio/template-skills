@@ -16,6 +16,7 @@ If the page is mainly text and images (like an "About" or "Privacy Policy" page)
 
 1. **Create the Content File**: Create a new markdown file in `src/content/pages/` (e.g., `src/content/pages/my-new-page.md`).
 2. **Add Frontmatter**:
+
    ```yaml
    ---
    title: "My New Page"
@@ -25,6 +26,7 @@ If the page is mainly text and images (like an "About" or "Privacy Policy" page)
    ---
    Your markdown content goes here.
    ```
+
 3. **Using Shortcodes**: Before using any shortcodes or custom components in your markdown, you **must** read and review the available shortcodes in the `src/layouts/shortcodes` directory to avoid MDX errors.
 4. **How it renders**: The file `src/app/[regular]/page.tsx` acts as a catch-all route. It automatically detects the slug (e.g., `/my-new-page`), looks for it in `src/content/`, parses it using `next-mdx-remote` or `marked`, and renders it using a default page layout.
 
@@ -33,20 +35,15 @@ If the page is mainly text and images (like an "About" or "Privacy Policy" page)
 If the page requires custom React components, complex layouts, or API data fetching:
 
 1. **Create the Route Directory**: Create a folder in `src/app/` (e.g., `src/app/my-custom-page/`).
-2. **Create the `page.tsx` file**:
+2. **Create the `page.tsx` file** (check existing pages in `src/app/` to see whether the template sets SEO via `<SeoMeta />` or Next.js `export const metadata` / `generateMetadata` — use one mechanism consistently so tags are not duplicated):
 
    ```tsx
    import SeoMeta from "@/partials/SeoMeta";
 
-   export const metadata = {
-     title: "My Custom Page",
-     description: "Custom description",
-   };
-
    export default function MyCustomPage() {
      return (
        <>
-         <SeoMeta title="My Custom Page" />
+         <SeoMeta title="My Custom Page" description="Custom description" />
          <section className="section">
            <div className="container">
              <h1 className="text-h2">My Custom Page</h1>
@@ -59,6 +56,7 @@ If the page requires custom React components, complex layouts, or API data fetch
    ```
 
 3. **Add to Navigation**: To make the page visible in the header, edit `src/config/menu.json` and add an object to the `main` array:
+
    ```json
    {
      "name": "My Custom Page",
@@ -69,7 +67,7 @@ If the page requires custom React components, complex layouts, or API data fetch
 ## Common Mistakes / What NOT to do
 
 - **DO NOT** create a `pages/` directory at the root. This project strictly uses the `app/` router.
-- **DO NOT** forget to add `<SeoMeta />` or `export const metadata = {}` when creating a code-driven page. Without it, the page will lack proper SEO tags.
+- **DO NOT** omit SEO metadata on code-driven pages — follow the template's existing pattern (`<SeoMeta />` or Next.js `metadata`/`generateMetadata`, not both on the same page).
 - **DO NOT** manually create routes in `src/app/` for markdown files that are already handled by the `[regular]` catch-all route, as this will cause route conflicts.
 - **DO NOT** guess the component structure for layouts. Always verify how existing custom pages implement them to ensure you are using the correct top-level components (rather than incorrectly using sub-components).
 - **DO NOT** use shortcodes in markdown without first reading the components in `src/layouts/shortcodes`. This helps avoid MDX rendering errors caused by using non-existent or incorrectly formatted shortcodes.

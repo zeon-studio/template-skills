@@ -1,6 +1,6 @@
 # Internationalization (i18n) Guidance
 
-This guidance outlines the multi-language (i18n) architecture for our templates. 
+This guidance outlines the multi-language (i18n) architecture for our templates.
 
 **If the template already has i18n configured:** You must follow these established patterns to ensure consistency and prevent hallucinating translations for user-facing text, page routing, or layout structure.
 
@@ -9,12 +9,14 @@ This guidance outlines the multi-language (i18n) architecture for our templates.
 ## 1. Supported Languages Configuration
 
 The available languages are configured in `src/config/language.json`. Each object defines:
+
 - `languageName`: Display name (e.g., "En", "Fr").
 - `languageCode`: Code used in URLs, filenames, and logic (e.g., "en", "fr").
 - `contentDir`: The specific content folder used for this language's Markdown/MDX files.
 - `weight`: Used for ordering languages.
 
 Core settings for i18n are stored in `src/config/config.json` under `settings`:
+
 - `default_language`: The fallback and primary language code.
 - `disable_languages`: An array of languages to disable temporarily.
 - `default_language_in_subdir`: Whether the default language should prefix its URLs with the language code (e.g., `/en/`).
@@ -61,14 +63,14 @@ const { read_more, submit, contentDir } = await getTranslations(lang);
 
 If you are instructed to add multi-language support to a template that doesn't have it, you must implement the architecture exactly as defined above. Here is the checklist of missing pieces you need to create:
 
-1.  **Create Configuration Files**:
-    -   Create `src/config/language.json` as an array of language objects (`languageName`, `languageCode`, `contentDir`, `weight`).
-    -   Add `default_language`, `disable_languages`, and `default_language_in_subdir` to `src/config/config.json` under `settings`.
-2.  **Setup Dictionary & Menu Files**:
-    -   Create `src/i18n/{lang}.json` for your default and target languages.
-    -   Create (or split existing menus into) `src/config/menu.{lang}.json`.
-3.  **Implement the Language Parser Utility**:
-    -   Create `src/lib/utils/languageParser.ts`. You **MUST** use the exact implementation provided below to ensure compatibility with our architecture.
+1. **Create Configuration Files**:
+    - Create `src/config/language.json` as an array of language objects (`languageName`, `languageCode`, `contentDir`, `weight`).
+    - Add `default_language`, `disable_languages`, and `default_language_in_subdir` to `src/config/config.json` under `settings`.
+2. **Setup Dictionary & Menu Files**:
+    - Create `src/i18n/{lang}.json` for your default and target languages.
+    - Create (or split existing menus into) `src/config/menu.{lang}.json`.
+3. **Implement the Language Parser Utility**:
+    - Create `src/lib/utils/languageParser.ts`. You **MUST** use the exact implementation provided below to ensure compatibility with our architecture.
     <details>
     <summary>Click to view `languageParser.ts` implementation</summary>
 
@@ -180,13 +182,14 @@ If you are instructed to add multi-language support to a template that doesn't h
       return constructedUrl;
     };
     ```
+
     </details>
-4.  **Configure Astro (`astro.config.mjs`)**:
-    -   Import `language.json` and `config.json` in `astro.config.mjs`.
-    -   Configure Astro's native i18n routing using the imported data: `i18n: { locales: filteredSupportedLang, defaultLocale: default_language }`.
-5.  **Refactor Existing Pages & Layouts**:
-    -   Move static pages inside `[lang]` directories if dynamic routing is needed, or update paths accordingly.
-    -   Replace all hardcoded English strings with dynamic dictionary lookups via `getTranslations`.
-    -   Wrap all internal `<a>` tags with the `slugSelector(path, lang)` helper.
-6.  **Setup Content Collections**:
-    -   Organize markdown/MDX content under language-specific directories corresponding to `contentDir` (e.g., `src/content/blog/en/`, `src/content/blog/fr/`).
+4. **Configure Astro (`astro.config.mjs`)**:
+    - Import `language.json` and `config.json` in `astro.config.mjs`.
+    - Configure Astro's native i18n routing without empty strings in `locales`: `i18n: { locales: filteredSupportedLang.filter(Boolean), defaultLocale: default_language }`.
+5. **Refactor Existing Pages & Layouts**:
+    - Move static pages inside `[lang]` directories if dynamic routing is needed, or update paths accordingly.
+    - Replace all hardcoded English strings with dynamic dictionary lookups via `getTranslations`.
+    - Wrap all internal `<a>` tags with the `slugSelector(path, lang)` helper.
+6. **Setup Content Collections**:
+    - Organize markdown/MDX content under language-specific directories corresponding to `contentDir` (e.g., `src/content/blog/en/`, `src/content/blog/fr/`).

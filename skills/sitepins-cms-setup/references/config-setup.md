@@ -16,7 +16,7 @@
 ```
 
 | Key | Type | Meaning |
-|-----|------|---------|
+| ----- | ------ | --------- |
 | `content` | string | Parent directory holding content files (Markdown/MDX/JSON/YAML/TOML). Repo-root-relative, **no leading slash**. |
 | `media` | string | **Media Root** — directory where the CMS uploads/manages media files. |
 | `public` | string | **Media Public** — the public base path the SSG serves media from (usually the parent of `media`). Used to build correct image URLs. |
@@ -37,11 +37,11 @@
 Detect the framework from config files at repo root, then apply its path conventions:
 
 | Framework | Detected by (any of) | `content` | `media` | `public` | `configs` |
-|-----------|----------------------|-----------|---------|----------|-----------|
+| ----------- | ---------------------- | ----------- | --------- | ---------- | ----------- |
 | **TanStack Start** | a bundler config (`vite.config.*` / `rsbuild.config.*` / `app.config.*`) **plus** routing evidence ‡ | `src/content` | `public/images` | `public` | `src/config` |
 | **Astro** | `astro.config.mjs` / `.js` / `.ts` | `src/content` | `public/images` | `public` | `src/config` |
 | **Next.js** | `next.config.js` / `.mjs` / `.ts` | `src/content` | `public/images` | `public` | `src/config` |
-| **Hugo** | `config.toml` / `config.yaml` / `config.yml` / `hugo.toml` / `hugo.yaml` / `hugo.json` | `content/<lang>` e.g. `content/english` † | `assets/images` | `static` | `config/_default`, `hugo.toml`, `data`, `i18n` |
+| **Hugo** | `config.toml` / `config.yaml` / `config.yml` / `hugo.toml` / `hugo.yaml` / `hugo.json` (at root or `config/_default/`) | `content/<lang>` e.g. `content/english` † | `assets/images` | `static` | `config/_default`, `hugo.toml`, `data`, `i18n` |
 | **Hugo (exampleSite theme)** | Hugo config **and** an `exampleSite/` folder | `exampleSite/content/<lang>` † | `exampleSite/assets/images` | `exampleSite/static` | `exampleSite/config/_default`, `exampleSite/hugo.toml`, `exampleSite/data`, `exampleSite/i18n` |
 
 † Read the actual language dir from `config/_default/languages.toml` (`contentDir`). See **Hugo specifics** below — this choice changes how schemas must be named.
@@ -76,10 +76,12 @@ Hugo is **multilingual**: content sits under a language `contentDir` set in `con
 - **Alternative — point `content` at the parent** (`exampleSite/content`) to expose every language in the sidebar. Then schemas **must be nested per language** (`schema/english/blog.json`), because the schema name includes the language segment. A flat `schema/blog.json` will silently never load. See the resolution table in `references/schema-authoring.md`.
 
 Other Hugo notes:
+
 - Media lives in `assets/images` (image module) with `static` as the public base — **not** `public/images` like Astro/Next.
 - `configs` typically lists `config/_default` (or `exampleSite/config/_default`), the root `hugo.toml`, plus `data/` and `i18n/`.
 
 Example (theme repo with `exampleSite`, language-dir approach):
+
 ```json
 {
   "content": "exampleSite/content/english",

@@ -39,7 +39,7 @@ Contains links to social media profiles. Used by the Social component.
 
 ### `src/config/theme.json`
 
-Controls the colors and fonts. (See the `styling-and-theming` skill for detailed instructions).
+Controls colors and fonts. See `references/styling-and-theming.md` for details.
 
 ## SEO Metadata
 

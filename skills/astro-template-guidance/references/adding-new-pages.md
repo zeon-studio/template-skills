@@ -16,6 +16,7 @@ If the page is mainly text and images (like an "About" or "Privacy Policy" page)
 
 1. **Create the Content File**: Create a new markdown file in `src/content/pages/` (e.g., `src/content/pages/my-new-page.md`).
 2. **Add Frontmatter**:
+
    ```yaml
    ---
    title: "My New Page"
@@ -25,8 +26,9 @@ If the page is mainly text and images (like an "About" or "Privacy Policy" page)
    ---
    Your markdown content goes here.
    ```
-3. **Using Shortcodes**: Before using any shortcodes or custom components in your markdown, you **must** read and review the available shortcodes in the `src/layouts/shortcodes` directory to avoid MDX errors.
-4. **How it renders**: The file `src/pages/[regular].astro` acts as a catch-all route for pages defined in the `pages` content collection. It automatically reads the markdown file, passes it to the `Base.astro` layout, and renders the content using Astro's `<Content />` component.
+
+3. **Using Shortcodes**: Before using any shortcodes or custom components in MDX/markdown, read the available shortcodes in `src/layouts/shortcodes/` so you pass valid component names and props.
+4. **How it renders**: `src/pages/[regular].astro` (or a similar catch-all route) loads entries from the `pages` content collection, calls `render(entry)` from `astro:content` (or `entry.render()` in older Astro versions) to get `<Content />`, and wraps it in `Base.astro`.
 
 ### Method 2: Adding a Custom Astro Page
 
@@ -59,6 +61,7 @@ If the page requires custom layout structures, heavy data fetching, or multiple 
    ```
 
 3. **Add to Navigation**: To make the page visible in the header, edit `src/config/menu.json` and add an object to the `main` array:
+
    ```json
    {
      "name": "My Custom Page",
@@ -68,7 +71,7 @@ If the page requires custom layout structures, heavy data fetching, or multiple 
 
 ## Common Mistakes / What NOT to do
 
-- **DO NOT** create a `page.tsx` file for routing. This is not Next.js App Router. Pages must be `.astro` files located in `src/pages/` or markdown files rendered via `[regular].astro`.
-- **DO NOT** forget to wrap your custom Astro pages with `<Base>`. Without it, the page will lack the global stylesheets, header, footer, and SEO tags.
-- **DO NOT** manually create `.astro` routes in `src/pages/` for markdown files that are already handled by `[regular].astro`, as this will cause route conflicts.
-- **DO NOT** guess the component structure for page headers or layouts. Always verify how existing custom `.astro` pages implement them to ensure you are using the correct top-level components (rather than incorrectly using sub-components).
+- **DO NOT** create a `page.tsx` file for routing. Astro uses `.astro` files in `src/pages/` or markdown files rendered via `[regular].astro`.
+- **DO NOT** omit `<Base>` on custom `.astro` pages — without it, the page lacks global stylesheets, header, footer, and SEO tags.
+- **DO NOT** manually create `.astro` routes in `src/pages/` for slugs already handled by `[regular].astro`, as overlapping routes cause build conflicts.
+- **DO NOT** guess the component structure for page headers or layouts. Inspect existing custom `.astro` pages so you use the right top-level layout and section components.
