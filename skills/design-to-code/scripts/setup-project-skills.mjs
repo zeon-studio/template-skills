@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 /**
- * Automatically install the required project skills into `<target>/.agents/skills/`:
- *   - `astro-template-guidance` (if Astro) OR `nextjs-template-guidance` (if Next.js)
+ * Automatically install the required project skills into `<target>/.agents/skills/`
+ * AND configure the matching framework MCP server in `<target>/.mcp.json`:
+ *   - Astro: `astro-template-guidance` + `.mcp.json` (`"Astro docs"`)
+ *   - Next.js: `nextjs-template-guidance` + `.mcp.json` (`"next-devtools"`)
  *   - `sitepins-cms-setup`
  *   - `skill-creator` (pinned at commit e599fbcef8b361848e833ec5e3f5de10f450dac7)
  *
  * Usage:
- *   node setup-project-skills.mjs [target_dir] [--framework astro|nextjs] [--gitignore] [--force] [--remote]
+ *   node setup-project-skills.mjs [target_dir] [--framework astro|nextjs] [--gitignore] [--force] [--remote] [--no-mcp]
  */
 
 import fs from "fs";
 import path from "path";
-import { installSkills } from "./lib/skill-installer.mjs";
+import { ensureFrameworkMcpConfig, installSkills } from "./lib/skill-installer.mjs";
 
 const FRAMEWORK_SKILL = {
   astro: "astro-template-guidance",
@@ -64,6 +66,7 @@ function parseArgs(argv) {
   let addGitignore = false;
   let force = false;
   let remoteOnly = false;
+  let skipMcp = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -73,6 +76,8 @@ function parseArgs(argv) {
       force = true;
     } else if (arg === "--remote") {
       remoteOnly = true;
+    } else if (arg === "--no-mcp") {
+      skipMcp = true;
     } else if (arg === "--framework" || arg === "--stack") {
       const nextVal = argv[i + 1];
       if (!nextVal || nextVal.startsWith("--")) {
@@ -91,13 +96,12 @@ function parseArgs(argv) {
     }
   }
 
-  return { targetDir, frameworkArg, addGitignore, force, remoteOnly };
+  return { targetDir, frameworkArg, addGitignore, force, remoteOnly, skipMcp };
 }
 
 async function main() {
-  const { targetDir, frameworkArg, addGitignore, force, remoteOnly } = parseArgs(
-    process.argv.slice(2),
-  );
+  const { targetDir, frameworkArg, addGitignore, force, remoteOnly, skipMcp } =
+    parseArgs(process.argv.slice(2));
   const targetRoot = path.resolve(targetDir);
   const framework =
     normalizeFramework(frameworkArg) || detectFramework(targetRoot);
@@ -123,6 +127,17 @@ async function main() {
   for (const item of results) {
     console.log(`✅ ${item.name} (${item.status}) -> ${item.destDir}`);
   }
+
+  if (!skipMcp) {
+    const mcpRes = ensureFrameworkMcpConfig(targetRoot, framework);
+    console.log(
+      `✅ .mcp.json (${mcpRes.status}: "${mcpRes.serverName}") -> ${mcpRes.path}`,
+    );
+  }
+
+  console.log(
+    `ℹ️  Precedence: Prioritize .agents/skills/${FRAMEWORK_SKILL[framework]}/SKILL.md FIRST (above .mcp.json docs/devtools).`,
+  );
 }
 
 main().catch((err) => {

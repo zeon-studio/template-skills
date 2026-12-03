@@ -14,6 +14,58 @@ const __dirname = path.dirname(__filename);
 
 export const SKILL_CREATOR_COMMIT = "e599fbcef8b361848e833ec5e3f5de10f450dac7";
 
+export const FRAMEWORK_MCP_SERVERS = {
+  astro: {
+    serverName: "Astro docs",
+    matchPattern: /astro/i,
+    config: {
+      type: "http",
+      url: "https://mcp.docs.astro.build/mcp",
+    },
+  },
+  nextjs: {
+    serverName: "next-devtools",
+    matchPattern: /next[-_]?devtools|\bnext\b/i,
+    config: {
+      command: "npx",
+      args: ["-y", "next-devtools-mcp@latest"],
+    },
+  },
+};
+
+export function ensureFrameworkMcpConfig(targetRoot, framework) {
+  const entry = FRAMEWORK_MCP_SERVERS[framework];
+  if (!entry) {
+    throw new Error(`Unsupported framework "${framework}" for .mcp.json setup.`);
+  }
+  const resolvedRoot = path.resolve(targetRoot || ".");
+  const mcpPath = path.join(resolvedRoot, ".mcp.json");
+  let data = { mcpServers: {} };
+
+  if (fs.existsSync(mcpPath)) {
+    const parsed = JSON.parse(fs.readFileSync(mcpPath, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error(`Existing ${mcpPath} is not a JSON object.`);
+    }
+    data = parsed;
+    if (!data.mcpServers || typeof data.mcpServers !== "object" || Array.isArray(data.mcpServers)) {
+      data.mcpServers = {};
+    }
+  }
+
+  const alreadyPresent = Object.keys(data.mcpServers).find((k) =>
+    entry.matchPattern.test(k),
+  );
+  if (alreadyPresent) {
+    return { path: mcpPath, serverName: alreadyPresent, status: "exists" };
+  }
+
+  data.mcpServers[entry.serverName] = entry.config;
+  fs.mkdirSync(resolvedRoot, { recursive: true });
+  fs.writeFileSync(mcpPath, `${JSON.stringify(data, null, 2)}\n`);
+  return { path: mcpPath, serverName: entry.serverName, status: "added" };
+}
+
 export const SKILL_REGISTRY = {
   "skill-creator": {
     name: "skill-creator",

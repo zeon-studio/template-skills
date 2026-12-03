@@ -252,6 +252,28 @@ function validateDocsAndSkills(root, isAstro, isNext, errors, warnings) {
       }
     }
   }
+
+  if (isAstro || isNext) {
+    const mcpPath = path.join(root, ".mcp.json");
+    if (!fs.existsSync(mcpPath)) {
+      errors.push(
+        "Missing .mcp.json at project root (run `node <path-to-design-to-code>/scripts/setup-project-skills.mjs .` to add the framework MCP and required skills).",
+      );
+    } else {
+      const mcp = readJson(mcpPath, errors);
+      const serverNames = Object.keys(mcp?.mcpServers || {});
+      if (isAstro && !serverNames.some((n) => /astro/i.test(n))) {
+        errors.push(
+          '.mcp.json is missing the Astro MCP server ("Astro docs").',
+        );
+      }
+      if (isNext && !serverNames.some((n) => /next/i.test(n))) {
+        errors.push(
+          '.mcp.json is missing the Next.js MCP server ("next-devtools").',
+        );
+      }
+    }
+  }
 }
 
 function validateSchemaFields(fields, schemaRel, errors) {

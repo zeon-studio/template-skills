@@ -128,8 +128,15 @@ const CAPABILITIES = [
     id: "astro-docs",
     label: "Astro Docs MCP (astro-docs)",
     matches: (name) => /astro[-_]?docs|\bastro\b/i.test(name),
-    neededFor: () => "Live Astro 6/7 docs lookup (Content Layer, Fonts API, config)",
+    neededFor: () => "Secondary API lookup under astro-template-guidance (auto-added to .mcp.json)",
     applies: (fw) => !fw || fw === "astro",
+  },
+  {
+    id: "next-devtools",
+    label: "Next.js DevTools MCP (next-devtools)",
+    matches: (name) => /next[-_]?devtools|next[-_]?docs/i.test(name),
+    neededFor: () => "Secondary runtime/API lookup under nextjs-template-guidance (auto-added to .mcp.json)",
+    applies: (fw) => !fw || fw === "nextjs",
   },
 ];
 
@@ -201,6 +208,9 @@ function main() {
       "\nAll applicable MCP entries were found in config files (also verify Figma OAuth / server status in active session tools).",
     );
   }
+  console.log(
+    "\nPrecedence: Always prioritize astro-template-guidance / nextjs-template-guidance on top of Astro docs / next-devtools MCP.",
+  );
 }
 
 main();

@@ -1,6 +1,6 @@
 # Template Architecture Blueprint (Astro & Next.js)
 
-When `design-to-code` runs in a brand-new or existing workspace, **strictly follow this exact template architecture** so every generated Astro or Next.js project shares clean conventions, works reliably with `<framework>-template-guidance`, and is immediately **Sitepins CMS-ready**.
+When `design-to-code` runs in a brand-new or existing workspace, **strictly follow this exact template architecture and `.agents/skills/<framework>-template-guidance/SKILL.md` FIRST (on top of any generic `Astro docs` / `next-devtools` MCP guidance)** so every generated Astro or Next.js project shares clean conventions, works reliably with Sitepins CMS, and avoids generic starter drift.
 
 ---
 
@@ -70,6 +70,7 @@ When `design-to-code` runs in a brand-new or existing workspace, **strictly foll
 
 Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`components/`, `partials/`, `shortcodes/`, `helpers/`), `src/styles/`, `public/.well-known/sitepins.json`, and `scripts/*.mjs` layout, with:
 
+- `.mcp.json` — `{ "mcpServers": { "next-devtools": { "command": "npx", "args": ["-y", "next-devtools-mcp@latest"] } } }` (and `.agents/skills/nextjs-template-guidance/`).
 - `next.config.mjs` (or `.ts`) — set `output: "export"` + `images: { unoptimized: true }` if targeting GitHub Pages or static Cloudflare hosting.
 - `src/app/` — App Router routes (`layout.tsx`, `page.tsx`, `[regular]/page.tsx`, `not-found.tsx`, `blog/page.tsx`, `blog/[single]/page.tsx`, etc.). **Never** create a root `pages/` directory.
 - `src/lib/contentParser.ts` — `getListPage` and `getSinglePage`/`getSinglePages` using `gray-matter`, skipping `-`/`_`-prefixed index files and `draft: true` in production.

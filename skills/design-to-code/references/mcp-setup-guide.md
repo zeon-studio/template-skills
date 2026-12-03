@@ -8,7 +8,8 @@ Before extracting a Figma design or running live browser/PageSpeed checks, verif
 | --- | --- | --- | --- |
 | **Figma Design** | `figma` (`https://mcp.figma.com/mcp`) or `figma-desktop` (`http://127.0.0.1:3845/mcp`) | Read frames, layout specs, screenshots, typography, colors, and SVG/image assets | Whenever the design source is a Figma URL/file |
 | **Browser & QA** | `playwright` (`@playwright/mcp@latest`) or `chrome-devtools` (`chrome-devtools-mcp@latest`) | Inspect live design references, test 4 responsive viewports, run Lighthouse audits | Whenever inspecting a URL, testing live UI, or running PageSpeed audits (unless built-in browser tool is already present) |
-| **Astro Docs** | `astro-docs` (`https://mcp.docs.astro.build/mcp`) | Query live Astro 6/7 docs (`astro.config`, Fonts API, Content Collections) | Recommended / expected for Astro templates |
+| **Astro Docs** | `astro-docs` (`https://mcp.docs.astro.build/mcp`) | Secondary API lookup for Astro 6/7 (Fonts API, Content Layer, config) — follow `astro-template-guidance` first | Recommended for Astro (auto-added to `.mcp.json`) |
+| **Next.js DevTools** | `next-devtools` (`npx -y next-devtools-mcp@latest`) | Secondary runtime/error & App Router API inspection — follow `nextjs-template-guidance` first | Recommended for Next.js (auto-added to `.mcp.json`) |
 
 ## 2. Preflight Check Workflow
 
@@ -21,7 +22,7 @@ Before extracting a Figma design or running live browser/PageSpeed checks, verif
 2. Compare that report with the MCP tools actually active in your current session:
    - Do you have Figma tools (e.g., `get_design_context`, `get_screenshot`, `get_metadata`)?
    - Do you have browser/Playwright/Chrome DevTools tools (or a built-in browser subagent)?
-   - If building Astro, is `astro-docs` connected?
+   - If building Astro, is `astro-docs` connected? If building Next.js, is `next-devtools` connected?
 3. **Report status and ask the user if any relevant MCP is missing or unauthenticated (even if the user pasted a screenshot like `design.png`):**
    - Tell the user clearly what is connected vs missing (e.g., `chrome-devtools ✅`, `figma ❌`, `astro-docs ❌`).
    - Present the global config snippet below for their AI client so they only configure it **once globally** across all projects.
@@ -52,6 +53,10 @@ Add missing servers under `"mcpServers"` in `~/.gemini/config/mcp_config.json`:
     },
     "astro-docs": {
       "url": "https://mcp.docs.astro.build/mcp"
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"]
     }
   }
 }
@@ -69,6 +74,7 @@ claude mcp add --transport http -s user figma https://mcp.figma.com/mcp
 claude mcp add -s user playwright -- npx -y @playwright/mcp@latest
 claude mcp add -s user chrome-devtools -- npx -y chrome-devtools-mcp@latest
 claude mcp add --transport http -s user astro-docs https://mcp.docs.astro.build/mcp
+claude mcp add -s user next-devtools -- npx -y next-devtools-mcp@latest
 ```
 
 For remote Figma OAuth in Claude Code, run `/mcp` inside Claude Code and click **Authenticate** next to `figma`.
@@ -89,6 +95,10 @@ Add to `~/.cursor/mcp.json`:
     },
     "astro-docs": {
       "url": "https://mcp.docs.astro.build/mcp"
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"]
     }
   }
 }
@@ -113,6 +123,11 @@ Open Command Palette → **MCP: Open User Configuration**, and add under `"serve
     "astro-docs": {
       "type": "http",
       "url": "https://mcp.docs.astro.build/mcp"
+    },
+    "next-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"]
     }
   }
 }
@@ -124,4 +139,6 @@ Once the user reloads their client:
 
 1. Confirm the Figma MCP responds (e.g., fetch the target Figma file/node URL from the user's prompt).
 2. Confirm Browser / Playwright / Chrome DevTools responds before starting live QA.
-3. Also note: project-level `.mcp.json` (e.g. `"Astro docs": { "type": "http", "url": "https://mcp.docs.astro.build/mcp" }`) can be committed to the generated repo for framework docs, while personal tools (Figma, Playwright) stay global.
+3. Project-level `.mcp.json` (auto-created by `setup-project-skills.mjs` based on the chosen stack) keeps framework MCP docs/devtools committed with the template while personal tools (Figma, Playwright) stay global. Always treat `.agents/skills/<framework>-template-guidance/SKILL.md` as **top priority above `.mcp.json` docs/devtools** (use MCPs strictly for API lookup/debugging, never to replace `src/content/` or `theme.json` architecture):
+   - **Astro:** `{ "mcpServers": { "Astro docs": { "type": "http", "url": "https://mcp.docs.astro.build/mcp" } } }`
+   - **Next.js:** `{ "mcpServers": { "next-devtools": { "command": "npx", "args": ["-y", "next-devtools-mcp@latest"] } } }`

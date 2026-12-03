@@ -14,8 +14,9 @@ End-to-end runbook for designers converting a visual design (usually Figma, or a
 1. **Content-folder only (`src/content/`):** Every piece of editable text, section data, page copy, blog post, author, FAQ, testimonial, and feature list MUST live in `src/content/` as YAML frontmatter + Markdown/MDX. Never hardcode copy in `.astro`/`.tsx` components or `src/data/*.ts`.
 2. **Minimal color & font variables (`src/config/theme.json`):** Never bloat CSS or `theme.json` with dozens of variables. Keep colors to the lean semantic palette (`primary`, `body`, `border`, `light`, `dark` + `text`, `text_dark`, `text_light`, plus optional `darkmode` mirror) and at most **2 font families** (`primary`, optional `secondary`) with a modular `base` + `scale` type system.
 3. **Never hand-write or guess package versions:** Never invent `"dependencies"`, `"devDependencies"`, or `"packageManager"` versions in `package.json` from memory. Always scaffold via the official CLI (`pnpm create astro@latest` / `pnpm create next-app@latest`) or install via `<pm> add <pkg>` / `<pm> add -D <pkg>` so live registry latest compatible versions are resolved, and verify with `<pm> outdated` or `pnpm dlx npm-check-updates`.
-4. **Verify against the real repo & design:** Inspect the Figma frame / design in browser before coding, and verify generated files with the built-in audit script (`scripts/audit-template.mjs`) and live browser checks.
-5. **Work on `main` branch:** Initialize Git on `main` and commit/push all template updates directly to `main`.
+4. **Prioritize our template guide on top of generic docs/MCPs:** Always follow `.agents/skills/astro-template-guidance` or `.agents/skills/nextjs-template-guidance` (and [boilerplate-blueprint.md](./references/boilerplate-blueprint.md)) **first** as the primary architecture authority. Use framework MCPs (`Astro docs`, `next-devtools`) only for secondary API lookup or runtime debugging — never let them override `src/content/`, `src/config/theme.json`, or template structure.
+5. **Verify against the real repo & design:** Inspect the Figma frame / design in browser before coding, and verify generated files with the built-in audit script (`scripts/audit-template.mjs`) and live browser checks.
+6. **Work on `main` branch:** Initialize Git on `main` and commit/push all template updates directly to `main`.
 
 ## Workflow Overview
 
@@ -61,7 +62,8 @@ Before inspecting files or writing code, ask the designer for any missing detail
 2. Check these capabilities for the chosen stack:
    - **Figma MCP** (`figma` / `figma-desktop`): **Required** when a Figma URL/file is provided, and **recommended for every design-to-code task** if the designer has a Figma source.
    - **Browser / QA MCP** (`chrome-devtools` or `playwright`, or built-in browser tool): **Required** for inspecting live URLs, 4-viewport visual QA, and Lighthouse/PageSpeed 100 audits.
-   - **Astro Docs MCP** (`astro-docs`): **Required / strongly recommended** when stack is **Astro** (`mcp.docs.astro.build`).
+   - **Astro Docs MCP** (`astro-docs`): Secondary API/reference lookup for **Astro** (`mcp.docs.astro.build`); always follow `astro-template-guidance` first.
+   - **Next.js DevTools MCP** (`next-devtools`): Secondary runtime/API lookup for **Next.js** (`npx -y next-devtools-mcp@latest`); always follow `nextjs-template-guidance` first.
 
 3. **Report MCP status cleanly to the user AND ask before proceeding if anything relevant is missing or unauthenticated:**
    - Show which MCPs are connected vs missing (e.g., `chrome-devtools: connected`, `figma: missing`, `astro-docs: missing`).
@@ -85,15 +87,15 @@ Using Figma MCP (preferred for Figma URLs) or Playwright / Chrome DevTools / def
    - Check the active package manager version first (`pnpm --version`, or `npm --version`), and write the real detected `"packageManager"` value (or omit it rather than guessing an old version).
    - When starting from scratch, scaffold with the official CLI (`pnpm create astro@latest` or `pnpm create next-app@latest` with `--yes` / non-interactive flags) OR run `pnpm init` followed by `pnpm add <runtime-pkgs>` and `pnpm add -D <dev-pkgs>` **without pinned historical versions** so npm resolves current latest releases (e.g., Astro 7+, Tailwind CSS v4+, Next.js 15/16+).
    - Include standard `"check"` / `"typecheck"`, `"lint"`, and `"format"` scripts alongside `"dev"`, `"build"`, and `"preview"`, and verify after installation with `pnpm outdated` or `pnpm dlx npm-check-updates`.
-3. **Automatically install required project skills (framework guidance + Sitepins + `skill-creator`):**
-   Right after scaffolding the workspace, run the setup script once to install the matching framework guidance skill (`astro-template-guidance` for Astro, `nextjs-template-guidance` for Next.js), `sitepins-cms-setup`, and pinned `skill-creator` into `.agents/skills/`:
+3. **Automatically install required project skills AND framework `.mcp.json`:**
+   Right after scaffolding the workspace, run the setup script once to install the matching framework guidance skill (`astro-template-guidance` for Astro, `nextjs-template-guidance` for Next.js), `sitepins-cms-setup`, and pinned `skill-creator` into `.agents/skills/` **and configure `.mcp.json`** with `"Astro docs"` (for Astro) or `"next-devtools"` (for Next.js):
 
    ```bash
    node <path-to-this-skill>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
    ```
 
    *(Pass `--gitignore` if you want `.agents/skills/*` ignored instead of committed; `--framework` is also auto-detected when `astro.config.*` / `next.config.*` or `package.json` already exists.)*
-   Immediately read `.agents/skills/<framework>-template-guidance/SKILL.md` before writing configs or components.
+   Immediately read `.agents/skills/<framework>-template-guidance/SKILL.md` **first** — our template guide ALWAYS overrides generic `Astro docs` / `next-devtools` MCP patterns on file layout, content, and styling.
 4. Follow [design-tokens-and-content.md](./references/design-tokens-and-content.md) to set up:
    - `src/config/theme.json` + `scripts/themeGenerator.{js,mjs}` -> `src/styles/generated-theme.css` (Tailwind CSS v4 `@theme`).
    - `src/config/config.json`, `menu.json`, `social.json` (plus `tsconfig.json` `@/*` / `@/components/*` / `@/partials/*` / `@/shortcodes/*` / `@/helpers/*` aliases).
@@ -160,6 +162,6 @@ Only report completion after verifying:
 - [ ] GitHub repo created and pushed on `main` branch.
 - [ ] Lighthouse scores (Performance / Accessibility / Best Practices / SEO) reported with actual observed numbers.
 - [ ] `audit-template.mjs` passes with 0 errors (all content in `src/content/`, minimal `theme.json` tokens, valid `.sitepins/`).
-- [ ] `.agents/skills/skill-creator`, `.agents/skills/<framework>-template-guidance`, and `.agents/skills/sitepins-cms-setup` are installed, and `.agents/skills/<project-slug>-guide/SKILL.md` passes `quick_validate.py`.
+- [ ] `.agents/skills/skill-creator`, `.agents/skills/<framework>-template-guidance`, and `.agents/skills/sitepins-cms-setup` are installed, `.mcp.json` configures the matching framework MCP (`Astro docs` or `next-devtools`), and `.agents/skills/<project-slug>-guide/SKILL.md` passes `quick_validate.py`.
 - [ ] `AGENTS.md` exists and links to `.agents/skills/<project-slug>-guide/SKILL.md`.
 - [ ] Designer has been clearly told their memorable slash commands (`/<project-slug>-guide` and `/design-to-code`).

@@ -82,9 +82,9 @@ Sitepins is a git-based headless CMS that reads content straight from `src/conte
 
 ---
 
-## 2. Set Up Project Skills & Author the Template-Specific Skill
+## 2. Set Up Project Skills, `.mcp.json` & Author the Template-Specific Skill
 
-Install the framework guidance skill (`astro-template-guidance` for Astro or `nextjs-template-guidance` for Next.js), `sitepins-cms-setup`, and Anthropics' `skill-creator` (pinned to commit `e599fbcef8b361848e833ec5e3f5de10f450dac7` from `anthropics/claude-plugins-official`) automatically into `.agents/skills/`:
+Install the framework guidance skill (`astro-template-guidance` for Astro or `nextjs-template-guidance` for Next.js), configure `.mcp.json` (`"Astro docs"` for Astro or `"next-devtools"` for Next.js), and install `sitepins-cms-setup` plus Anthropics' `skill-creator` (pinned to commit `e599fbcef8b361848e833ec5e3f5de10f450dac7` from `anthropics/claude-plugins-official`) automatically:
 
 ```bash
 node <path-to-design-to-code>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
@@ -134,8 +134,8 @@ Create `AGENTS.md` at the root of the generated template repository (and optiona
 
 - **Content First:** All editable text, pages, sections, and media metadata MUST live in `src/content/` (never hardcode copy in components or `src/data/`).
 - **Minimal Theme Tokens:** Edit colors and fonts ONLY in `src/config/theme.json` (max 2 fonts, lean semantic palette). Never edit `src/styles/generated-theme.css` manually.
-- **Template Skill (Slash Command):** Before modifying pages, content schemas, components, styles, or Sitepins config, load the `<project-slug>-guide` skill at [`.agents/skills/<project-slug>-guide/SKILL.md`](./.agents/skills/<project-slug>-guide/SKILL.md) (or type `/<project-slug>-guide`).
-- **Framework Guidance:** Follow `.agents/skills/<framework>-template-guidance/SKILL.md` and connect to the framework docs MCP (e.g. `.mcp.json` Astro Docs) before framework-level changes.
+- **Template Skill Priority (Slash Command):** Follow [`.agents/skills/<project-slug>-guide/SKILL.md`](./.agents/skills/<project-slug>-guide/SKILL.md) (`/<project-slug>-guide`) and `.agents/skills/<framework>-template-guidance/SKILL.md` **FIRST** — ALWAYS prioritize our template guides on top of generic framework docs or MCPs.
+- **Framework MCP Lookup:** Use the framework MCP in `.mcp.json` (`Astro docs` for Astro, `next-devtools` for Next.js) only for secondary API lookup or runtime debugging; never let it override `src/content/`, `src/config/theme.json`, or template architecture.
 - **CMS Sync:** Follow `.agents/skills/sitepins-cms-setup/SKILL.md` whenever adding a new collection or frontmatter field in `src/content/`, and update `.sitepins/schema/` to match.
 - **Git Branch Rule:** Always work directly on the `main` branch (`git pull --rebase origin main`, test/build cleanly, commit and push to `main`).
 
