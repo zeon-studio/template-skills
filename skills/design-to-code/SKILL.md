@@ -13,8 +13,9 @@ End-to-end runbook for designers converting a visual design (usually Figma, or a
 
 1. **Content-folder only (`src/content/`):** Every piece of editable text, section data, page copy, blog post, author, FAQ, testimonial, and feature list MUST live in `src/content/` as YAML frontmatter + Markdown/MDX. Never hardcode copy in `.astro`/`.tsx` components or `src/data/*.ts`.
 2. **Minimal color & font variables (`src/config/theme.json`):** Never bloat CSS or `theme.json` with dozens of variables. Keep colors to the lean semantic palette (`primary`, `body`, `border`, `light`, `dark` + `text`, `text_dark`, `text_light`, plus optional `darkmode` mirror) and at most **2 font families** (`primary`, optional `secondary`) with a modular `base` + `scale` type system.
-3. **Verify against the real repo & design:** Inspect the Figma frame / design in browser before coding, and verify generated files with the built-in audit script (`scripts/audit-template.mjs`) and live browser checks.
-4. **Work on `main` branch:** Initialize Git on `main` and commit/push all template updates directly to `main`.
+3. **Never hand-write or guess package versions:** Never invent `"dependencies"`, `"devDependencies"`, or `"packageManager"` versions in `package.json` from memory. Always scaffold via the official CLI (`pnpm create astro@latest` / `pnpm create next-app@latest`) or install via `<pm> add <pkg>` / `<pm> add -D <pkg>` so live registry latest compatible versions are resolved, and verify with `<pm> outdated` or `pnpm dlx npm-check-updates`.
+4. **Verify against the real repo & design:** Inspect the Figma frame / design in browser before coding, and verify generated files with the built-in audit script (`scripts/audit-template.mjs`) and live browser checks.
+5. **Work on `main` branch:** Initialize Git on `main` and commit/push all template updates directly to `main`.
 
 ## Workflow Overview
 
@@ -65,16 +66,20 @@ Using Figma MCP (preferred for Figma URLs) or Playwright / Chrome DevTools / def
 
 ## Phase 4: Convert Design to Astro / Next.js Code
 
-1. Read [boilerplate-blueprint.md](./references/boilerplate-blueprint.md) and **enforce its exact template structure** even when starting in an empty workspace — never invent ad-hoc folder layouts, config filenames, or token names.
-2. Optionally install the matching framework guidance skill inside the project if helpful:
+1. Read [boilerplate-blueprint.md](./references/boilerplate-blueprint.md) and **enforce its exact template structure and live package installation workflow** even when starting in an empty workspace — never invent ad-hoc folder layouts, config filenames, token names, or hardcoded `package.json` version ranges.
+2. **Scaffold & install latest packages cleanly (Section 5 of `boilerplate-blueprint.md`):**
+   - Check the active package manager version first (`pnpm --version`, or `npm --version`), and write the real detected `"packageManager"` value (or omit it rather than guessing an old version).
+   - When starting from scratch, scaffold with the official CLI (`pnpm create astro@latest` or `pnpm create next-app@latest` with `--yes` / non-interactive flags) OR run `pnpm init` followed by `pnpm add <runtime-pkgs>` and `pnpm add -D <dev-pkgs>` **without pinned historical versions** so npm resolves current latest releases (e.g., Astro 7+, Tailwind CSS v4+, Next.js 15/16+).
+   - Include standard `"check"` / `"typecheck"`, `"lint"`, and `"format"` scripts alongside `"dev"`, `"build"`, and `"preview"`, and verify after installation with `pnpm outdated` or `pnpm dlx npm-check-updates`.
+3. Optionally install the matching framework guidance skill inside the project if helpful:
    - Astro: `npx skills add zeon-studio/template-skills --skill astro-template-guidance`
    - Next.js: `npx skills add zeon-studio/template-skills --skill nextjs-template-guidance`
-3. Follow [design-tokens-and-content.md](./references/design-tokens-and-content.md) to set up:
+4. Follow [design-tokens-and-content.md](./references/design-tokens-and-content.md) to set up:
    - `src/config/theme.json` + `scripts/themeGenerator.{js,mjs}` -> `src/styles/generated-theme.css` (Tailwind CSS v4 `@theme`).
    - `src/config/config.json`, `menu.json`, `social.json` (plus `tsconfig.json` `@/*` / `@/components/*` / `@/partials/*` / `@/shortcodes/*` / `@/helpers/*` aliases).
    - `src/content/` + `src/content.config.ts` (Astro Zod) or `src/lib/contentParser.ts` (Next.js `gray-matter`).
    - `src/layouts/` (`Base.astro` / `layout.tsx`, `partials/`, `components/`, `shortcodes/`, `helpers/`), `src/lib/`, `src/pages/` or `src/app/`.
-4. Build every component with Tailwind v4 utilities referencing theme tokens (`bg-primary`, `text-text-dark`, `border-border`) — never raw hex codes or bloated per-component CSS variables.
+5. Build every component with Tailwind v4 utilities referencing theme tokens (`bg-primary`, `text-text-dark`, `border-border`) — never raw hex codes or bloated per-component CSS variables.
 
 ## Phase 5: Responsive Check & Live Browser Testing
 

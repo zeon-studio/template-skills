@@ -224,3 +224,93 @@ Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`component
    *(If the design uses pure Tailwind Grid `grid-cols-*` instead of Bootstrap-style `row` / `md:col-6`, omit `@plugin 'tailwind-bootstrap-grid';` or configure `generate_container: false;` — never force unused CSS plugins that bloat styles.)*
 3. **Astro Fonts API (`astro.config.mjs`):**
    - Parse `theme.fonts.font_family` (skipping `*_type`) into `defineConfig({ fonts: [...] })` with `provider: fontProviders.google()`, `cssVariable: "--font-${key}"`, `display: "swap"`, and render `<Font cssVariable={\`--font-${key}\`} preload />` inside `<head>` in `Base.astro`.
+
+---
+
+## 5. Package Installation & Scripts (Always Latest Versions)
+
+**CRITICAL:** Never hand-write or guess package version strings (such as `"astro": "^5.x"` or `"packageManager": "pnpm@10.0.0"`) in `package.json` from training memory. Outdated majors break Astro 6/7 APIs (`astro/zod`, built-in `fonts` API), Tailwind CSS v4 plugins, and `pnpm` compatibility.
+
+### Detect Package Manager Version Live
+
+Run the installed package manager before writing `"packageManager"` (default to `pnpm` when available):
+
+```bash
+pnpm --version
+```
+
+Set `"packageManager": "pnpm@<exact-installed-version>"` from the live output (or omit `"packageManager"` if unsure; optionally check latest CLI via `npm view pnpm version`).
+
+### Install Latest Packages via CLI (Never Hand-Type Versions)
+
+Option A — Scaffold with the official starter first, then install template utilities:
+
+- Astro: `pnpm create astro@latest . -- --template minimal --typescript strict --no-git --yes` (or into a temp subdir if directory is non-empty and move files)
+- Next.js: `pnpm create next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --use-pnpm --yes`
+
+Option B — Initialize cleanly (`pnpm init`) and run package-manager `add` commands **without version numbers** (or `@latest`) so the registry resolves current major releases:
+
+**Astro runtime + devDependencies:**
+
+```bash
+# Runtime dependencies (imported at runtime / astro.config / client)
+pnpm add astro sharp @astrojs/mdx @astrojs/sitemap @astrojs/react react react-dom
+# Optional helpers when used in components:
+# pnpm add react-icons github-slugger
+
+# Dev & Tailwind / build tooling
+pnpm add -D tailwindcss @tailwindcss/vite @tailwindcss/forms @tailwindcss/typography @astrojs/check typescript prettier prettier-plugin-astro prettier-plugin-tailwindcss concurrently
+```
+
+*(Note: Keep build, CSS, and formatting packages — such as `tailwindcss`, `@tailwindcss/vite`, `@tailwindcss/forms`, `@tailwindcss/typography`, `concurrently`, `@astrojs/check`, `eslint`, and `prettier` — in `devDependencies`, not `dependencies`.)*
+
+**Next.js runtime + devDependencies:**
+
+```bash
+# Runtime dependencies
+pnpm add next react react-dom sharp gray-matter next-mdx-remote
+
+# Dev & Tailwind / build tooling
+pnpm add -D tailwindcss @tailwindcss/postcss @tailwindcss/forms @tailwindcss/typography typescript @types/node @types/react @types/react-dom eslint eslint-config-next prettier prettier-plugin-tailwindcss concurrently
+```
+
+### Standard `package.json` Scripts
+
+Ensure `package.json` includes full DX & CI scripts matching real production templates:
+
+- **Astro:**
+
+  ```json
+  "scripts": {
+    "dev": "concurrently \"node scripts/themeGenerator.js --watch\" \"astro dev\"",
+    "build": "node scripts/themeGenerator.js && astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "format": "prettier -w ./src"
+  }
+  ```
+
+- **Next.js:**
+
+  ```json
+  "scripts": {
+    "dev": "concurrently \"node scripts/themeGenerator.js --watch\" \"next dev\"",
+    "build": "node scripts/themeGenerator.js && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier -w ./src"
+  }
+  ```
+
+### Post-Install Freshness Verification
+
+Right after installing dependencies (and before responsive/PageSpeed checks), verify nothing fell behind latest registry majors:
+
+```bash
+pnpm outdated
+# Or cross-check all version ranges against the npm registry:
+pnpm dlx npm-check-updates
+```
+
+If any installed package or `packageManager` field lags behind current majors, update via `pnpm update --latest` (or `pnpm dlx npm-check-updates -u && pnpm install`) and re-run `pnpm run build`.

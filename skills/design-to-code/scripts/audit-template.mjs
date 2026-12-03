@@ -367,6 +367,118 @@ function validateSitepins(root, errors, warnings) {
   }
 }
 
+function extractMajor(spec) {
+  if (typeof spec !== "string") return null;
+  if (/^(workspace:|catalog:|npm:|file:|link:|git\+|https?:)/.test(spec)) {
+    return null;
+  }
+  const match = spec.match(/(\d+)\.\d+/);
+  return match ? Number(match[1]) : null;
+}
+
+const PACKAGE_FLOOR_RULES = [
+  {
+    name: "astro",
+    minMajor: 6,
+    severity: "error",
+    reason: "required for astro/zod & built-in Fonts API (install latest Astro via `pnpm add astro`)",
+  },
+  {
+    name: "tailwindcss",
+    minMajor: 4,
+    severity: "error",
+    reason: "required for Tailwind CSS v4 @theme workflow",
+  },
+  {
+    name: "@tailwindcss/vite",
+    minMajor: 4,
+    severity: "error",
+    reason: "required for Tailwind CSS v4 Vite integration",
+  },
+  {
+    name: "@tailwindcss/postcss",
+    minMajor: 4,
+    severity: "error",
+    reason: "required for Tailwind CSS v4 PostCSS integration",
+  },
+  {
+    name: "next",
+    minMajor: 15,
+    severity: "error",
+    reason: "required for modern Next.js App Router baseline (install latest via `pnpm add next`)",
+  },
+  {
+    name: "react",
+    minMajor: 19,
+    severity: "warning",
+    reason: "current Astro/Next templates target React 19+",
+  },
+];
+
+const DEV_ONLY_TOOLING = new Set([
+  "tailwindcss",
+  "@tailwindcss/vite",
+  "@tailwindcss/postcss",
+  "@tailwindcss/forms",
+  "@tailwindcss/typography",
+  "concurrently",
+  "@astrojs/check",
+  "prettier",
+  "eslint",
+]);
+
+function validatePackages(root, isAstro, isNext, errors, warnings) {
+  const pkgPath = path.join(root, "package.json");
+  if (!fs.existsSync(pkgPath)) return;
+
+  const pkg = readJson(pkgPath, errors);
+  if (!pkg) return;
+
+  const deps = pkg.dependencies || {};
+  const devDeps = pkg.devDependencies || {};
+  const allDeps = { ...deps, ...devDeps };
+
+  for (const rule of PACKAGE_FLOOR_RULES) {
+    const spec = allDeps[rule.name];
+    if (!spec) continue;
+    const major = extractMajor(spec);
+    if (major !== null && major < rule.minMajor) {
+      const msg = `package.json "${rule.name}": "${spec}" is below major v${rule.minMajor} (${rule.reason}).`;
+      if (rule.severity === "error") errors.push(msg);
+      else warnings.push(msg);
+    }
+  }
+
+  for (const tool of DEV_ONLY_TOOLING) {
+    if (Object.hasOwn(deps, tool)) {
+      warnings.push(
+        `package.json lists build/dev tool "${tool}" in dependencies; move it to devDependencies.`,
+      );
+    }
+  }
+
+  if (typeof pkg.packageManager === "string") {
+    const pmMatch = pkg.packageManager.match(/^pnpm@(\d+)\./);
+    if (pmMatch && Number(pmMatch[1]) < 11) {
+      warnings.push(
+        `package.json "packageManager" (${pkg.packageManager}) looks outdated; detect with \`pnpm --version\` instead of hardcoding old pnpm versions.`,
+      );
+    }
+  }
+
+  const scripts = pkg.scripts || {};
+  if (isAstro && !scripts.check) {
+    warnings.push(
+      'package.json is missing a "check" script (e.g., "astro check").',
+    );
+  }
+  if (isNext && !scripts.typecheck) {
+    warnings.push(
+      'package.json is missing a "typecheck" script (e.g., "tsc --noEmit").',
+    );
+  }
+}
+
 function main() {
   const target = path.resolve(process.argv[2] || ".");
   const errors = [];
@@ -388,6 +500,7 @@ function main() {
     warnings.push("Neither astro.config.* nor next.config.* detected at root.");
   }
 
+  validatePackages(target, isAstro, isNext, errors, warnings);
   validateContentAndSeo(target, isAstro, isNext, errors, warnings);
   validateConfigsAndTheme(target, errors, warnings);
   validateStylesAndHardcodedHex(target, warnings);
