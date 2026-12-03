@@ -9,7 +9,14 @@ End-to-end runbook for designers converting a visual design (usually Figma, or a
 
 > **Slash Command:** Install once (`npx skills add zeon-studio/template-skills --skill design-to-code`) and invoke anytime by typing **`/design-to-code`** in your AI assistant.
 
-## Non-Negotiable Rules
+## Designer-First Communication Rule (Important!)
+
+The person using `/design-to-code` is a **designer**, not a developer.
+
+- **Speak plain, everyday language:** Never show raw file paths, JSON config blocks, terminal commands, or dev jargon (such as `App Router`, `zero JS`, `kebab-case slug`, `static MCP configs`, `.mcp.json`, `YAML frontmatter`, `OAuth`, or `git push`) in questions or status updates unless the designer explicitly asks to connect something or wants technical details.
+- **Keep everything interactive & step-by-step:** Use interactive multiple-choice buttons (`ask_question` / `AskUserQuestion`, each with an `Other` free-type option) and clear, warm wording. Handle folders, packages, skills, `.mcp.json`, SEO, and CMS setup silently in the background.
+
+## Non-Negotiable Technical Rules (Internal)
 
 1. **Content-folder only (`src/content/`):** Every piece of editable text, section data, page copy, blog post, author, FAQ, testimonial, and feature list MUST live in `src/content/` as YAML frontmatter + Markdown/MDX. Never hardcode copy in `.astro`/`.tsx` components or `src/data/*.ts`.
 2. **Minimal color & font variables (`src/config/theme.json`):** Never bloat CSS or `theme.json` with dozens of variables. Keep colors to the lean semantic palette (`primary`, `body`, `border`, `light`, `dark` + `text`, `text_dark`, `text_light`, plus optional `darkmode` mirror) and at most **2 font families** (`primary`, optional `secondary`) with a modular `base` + `scale` type system.
@@ -36,41 +43,58 @@ Follow these 9 phases in order. Load each reference file only when you reach its
 
 ---
 
-## Phase 1: Initial Project Intake
+## Phase 1: Initial Project Intake (Simple Interactive Questions)
 
-Before inspecting files or writing code, ask the designer for any missing details in one concise prompt (use sensible defaults if they want quick recommendations):
+Always **use your interactive multiple-choice question tool** (`ask_question` / `AskUserQuestion` — so the designer can just click an answer or type custom notes in `Other`) instead of dumping plain-text checklists or technical forms. Fall back to short numbered choices only if the app has no interactive question widget.
 
-1. **Project Name & Slug:** Display name (e.g. `Lumina Studio`) and kebab-case slug (e.g. `lumina-studio`).
-2. **Framework Preference:** **Astro** (recommended for marketing, portfolio, SaaS landing, agency, and content templates — zero JS by default, easiest 100 PageSpeed) or **Next.js** (App Router — best when the template needs rich React interactivity or dynamic routes).
-3. **Starting Base:** Clean new template scaffold following the [boilerplate blueprint](./references/boilerplate-blueprint.md), or adapt an existing project in the workspace (`pnpm` by default).
-4. **Design Source:** Figma URL (with node/frame link), live reference URL, or local screenshots/exported assets. *(Even if the user shares a screenshot/image first, also ask if they have a **Figma link** so Figma MCP can extract exact typography, spacing, and SVG/image assets.)*
-5. **Theme & Features:** Dark mode needed? (yes/no) · Blog/docs/portfolio collections needed? · Multi-language (i18n)? (single-language English by default).
-6. **Hosting & GitHub Preference:** **GitHub Pages**, **Vercel**, or **Cloudflare** (Workers Static Assets / Pages), plus GitHub repo visibility (`public` or `private`).
+If a brand name or pages are already visible in their screenshot/message (e.g. `Promodise`), briefly confirm what you see in 1 warm sentence above the questions instead of making them re-type it. Ask only what's still undecided in simple terms:
 
-## Phase 2: Check & Connect Necessary MCPs (Mandatory Gate)
+1. **Website Style / Platform:**
+   - `Marketing, agency, portfolio, or blog site (Recommended — Astro, fastest loading & top Google PageSpeed)`
+   - `Interactive web app or dynamic site with React features (Next.js)`
+2. **Design Source** *(skip if they already pasted a Figma link)*:
+   - `Use the design image / screenshot I shared (Recommended)`
+   - `I have a Figma link (paste link in Other)`
+   - `Follow a live website link (paste URL in Other)`
+3. **Pages & Color Modes:**
+   - `Light mode + all pages shown in the design (Recommended)`
+   - `Light & dark mode toggle + all pages shown in the design`
+   - `Light mode + single landing page only`
+   - `Light & dark mode toggle + single landing page only`
+4. **Publishing Preference:**
+   - `Preview on my computer first (Recommended)`
+   - `Publish live on Vercel (with GitHub)`
+   - `Publish live on Cloudflare (with GitHub)`
+   - `Publish live on GitHub Pages (with GitHub)`
 
-**NEVER skip this phase silently — even when the user provides a screenshot (`design.png`) instead of a Figma URL.** Run the preflight script and compare against the tools actually loaded in your active session:
+## Phase 2: Quick Connection Check (Friendly & Automatic)
 
-1. Run:
+**NEVER dump raw terminal logs, JSON snippets, or developer MCP lists upfront.** Right after Phase 1:
+
+1. Quietly run the check script **for the chosen platform**:
 
    ```bash
    node <path-to-this-skill>/scripts/check-mcp.mjs . --framework <astro|nextjs>
    ```
 
-   Also inspect your active session MCP tools, because newly added servers require an IDE reload or OAuth sign-in before tools appear.
+   Also check which tools are already active in your current chat session (if `chrome-devtools`, `playwright`, or the built-in browser tool is active, live browser preview is already **`Ready`** — never tell the user it is missing). Do **not** ask the designer to set up `Astro docs` or `next-devtools` manually — Phase 4 configures project docs/devtools automatically.
 
-2. Check these capabilities for the chosen stack:
-   - **Figma MCP** (`figma` / `figma-desktop`): **Required** when a Figma URL/file is provided, and **recommended for every design-to-code task** if the designer has a Figma source.
-   - **Browser / QA MCP** (`chrome-devtools` or `playwright`, or built-in browser tool): **Required** for inspecting live URLs, 4-viewport visual QA, and Lighthouse/PageSpeed 100 audits.
-   - **Astro Docs MCP** (`astro-docs`): Secondary API/reference lookup for **Astro** (`mcp.docs.astro.build`); always follow `astro-template-guidance` first.
-   - **Next.js DevTools MCP** (`next-devtools`): Secondary runtime/API lookup for **Next.js** (`npx -y next-devtools-mcp@latest`); always follow `nextjs-template-guidance` first.
+2. Share a **short 2–3 line plain-English check** covering only what matters to the designer, followed by **one interactive `ask_question`**:
+   - **If they chose uploaded screenshot / live site:**
+     Show a short summary like:
+     - Design inspection: ✅ Ready *(from your uploaded image)*
+     - Live browser & mobile check: ✅ Ready *(or note if missing)*
+     - Optional Figma link: Not connected *(only needed if you want to paste a Figma URL later)*
+     Ask via `ask_question`:
+     - `Start building from my design now (Recommended)`
+     - `Pause and help me connect Figma first so I can paste a Figma link`
+   - **If they gave a Figma URL and Figma is not connected yet:**
+     Explain simply in 1 sentence: *"To read your Figma frames, fonts, colors, and icons directly, we just need a quick 1-time Figma connection."*
+     Ask via `ask_question`:
+     - `Show me easy step-by-step instructions to connect Figma (Recommended)`
+     - `I'll export PNG / SVG images from Figma instead`
 
-3. **Report MCP status cleanly to the user AND ask before proceeding if anything relevant is missing or unauthenticated:**
-   - Show which MCPs are connected vs missing (e.g., `chrome-devtools: connected`, `figma: missing`, `astro-docs: missing`).
-   - **If any relevant MCP is missing**, provide the exact global setup snippet from [mcp-setup-guide.md](./references/mcp-setup-guide.md) (Antigravity `~/.gemini/config/mcp_config.json`, Claude Code `-s user`, Cursor, or VS Code) and **explicitly ask the user**:
-     1. Connect the missing MCP(s) globally, complete any OAuth login, reload, and tell you to continue, **OR**
-     2. Explicitly confirm proceeding without them (using uploaded image/local assets and built-in skills).
-   - Never silently edit global home-directory config files without the user's permission.
+3. **Only if they ask to connect Figma (or if no browser preview tool is available):** give the shortest 3-step guide for their current app only from [mcp-setup-guide.md](./references/mcp-setup-guide.md) in plain everyday words (no multi-IDE config walls, never edit their home-folder settings without permission).
 
 ## Phase 3: Inspect Design File
 
@@ -154,14 +178,11 @@ Follow the installed `.agents/skills/sitepins-cms-setup/SKILL.md` (already insta
 1. Initialize Git on `main` (`git init -b main`), create GitHub repository (`gh repo create`), commit, and push `origin main`. Enforce working directly on `main` for all updates.
 2. Configure and deploy to the user's chosen host (**GitHub Pages**, **Vercel**, or **Cloudflare**), update `src/config/config.json` `site.base_url` to the real live URL, push to `main`, and verify the live URL in the browser. See [git-and-deployment.md](./references/git-and-deployment.md).
 
-## Final Handover Checklist (Report to Designer)
+## Final Handover Checklist (Plain-English Summary for the Designer)
 
-Only report completion after verifying:
+Keep the final reply warm, scannable, and free of dev jargon, covering only what was actually verified:
 
-- [ ] Live deployed URL returns 200 and renders cleanly in browser across all 4 viewports.
-- [ ] GitHub repo created and pushed on `main` branch.
-- [ ] Lighthouse scores (Performance / Accessibility / Best Practices / SEO) reported with actual observed numbers.
-- [ ] `audit-template.mjs` passes with 0 errors (all content in `src/content/`, minimal `theme.json` tokens, valid `.sitepins/`).
-- [ ] `.agents/skills/skill-creator`, `.agents/skills/<framework>-template-guidance`, and `.agents/skills/sitepins-cms-setup` are installed, `.mcp.json` configures the matching framework MCP (`Astro docs` or `next-devtools`), and `.agents/skills/<project-slug>-guide/SKILL.md` passes `quick_validate.py`.
-- [ ] `AGENTS.md` exists and links to `.agents/skills/<project-slug>-guide/SKILL.md`.
-- [ ] Designer has been clearly told their memorable slash commands (`/<project-slug>-guide` and `/design-to-code`).
+- [ ] Live preview / deployed URL verified on **Phone, Tablet, Small Laptop, and Large Desktop** (or local preview URL if they chose computer-first).
+- [ ] Google PageSpeed / Lighthouse scores reported clearly across all 4 categories (Performance / Accessibility / Best Practices / SEO).
+- [ ] Editable content (`src/content/`), clean theme colors & fonts, Sitepins CMS config, project guide skill, `AGENTS.md`, and `.mcp.json` all pass `audit-template.mjs` & `quick_validate.py`.
+- [ ] Explain in plain words how to **edit page copy/images visually in Sitepins**, how to ask AI to update their site anytime with **`/<project-slug>-guide`**, and how **`/design-to-code`** starts future designs.

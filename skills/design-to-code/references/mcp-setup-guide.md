@@ -11,23 +11,24 @@ Before extracting a Figma design or running live browser/PageSpeed checks, verif
 | **Astro Docs** | `astro-docs` (`https://mcp.docs.astro.build/mcp`) | Secondary API lookup for Astro 6/7 (Fonts API, Content Layer, config) — follow `astro-template-guidance` first | Recommended for Astro (auto-added to `.mcp.json`) |
 | **Next.js DevTools** | `next-devtools` (`npx -y next-devtools-mcp@latest`) | Secondary runtime/error & App Router API inspection — follow `nextjs-template-guidance` first | Recommended for Next.js (auto-added to `.mcp.json`) |
 
-## 2. Preflight Check Workflow
+## 2. Preflight Check Workflow (Keep It Simple for Designers)
 
-1. Run the safe, read-only MCP preflight check (inspects only server names across global IDE configs and workspace `.mcp.json`, never prints secrets):
+Run this check silently **after** Phase 1 so you already know the designer's chosen website style (`astro` or `nextjs`) and design source:
+
+1. Quietly inspect static MCP configs (server names only, never prints secrets):
 
    ```bash
    node <path-to-design-to-code>/scripts/check-mcp.mjs . --framework <astro|nextjs>
    ```
 
-2. Compare that report with the MCP tools actually active in your current session:
-   - Do you have Figma tools (e.g., `get_design_context`, `get_screenshot`, `get_metadata`)?
-   - Do you have browser/Playwright/Chrome DevTools tools (or a built-in browser subagent)?
-   - If building Astro, is `astro-docs` connected? If building Next.js, is `next-devtools` connected?
-3. **Report status and ask the user if any relevant MCP is missing or unauthenticated (even if the user pasted a screenshot like `design.png`):**
-   - Tell the user clearly what is connected vs missing (e.g., `chrome-devtools ✅`, `figma ❌`, `astro-docs ❌`).
-   - Present the global config snippet below for their AI client so they only configure it **once globally** across all projects.
-   - Ask whether they want to **(a) pause and connect the missing MCP(s)** (plus complete Figma OAuth & reload) OR **(b) proceed with local screenshots/assets & built-in framework skills**.
-   - **Never guess Figma measurements from memory** when a Figma link is used, and **never silently modify global `~/.gemini/...`, `~/.claude.json`, or `~/.cursor/...` files without explicit user approval**.
+2. Compare with the tools already active in your current chat session:
+   - **Browser preview / testing:** Check if `chrome-devtools`, `playwright`, or the built-in browser tool is active in your session. If yes, report it as **`✅ Ready`** — never tell the designer it's missing just because it's loaded by a plugin.
+   - **Framework helpers (`Astro docs` / `next-devtools`):** Do **not** ask a non-technical designer to configure these manually — `setup-project-skills.mjs` adds them cleanly into `.mcp.json` during Phase 4.
+   - **Figma connection:** Only needed if the designer wants to paste a **Figma link** directly (optional when they already uploaded PNGs/screenshots).
+3. **Use simple interactive questions (`ask_question`) instead of dev jargon or raw JSON dumps:**
+   - Give a 2–3 line plain-English check, then ask via `ask_question` (`Start building from my uploaded design now` vs `Help me connect Figma first`).
+   - **Only when the designer picks connecting Figma (or when no browser preview tool exists anywhere in the session)** should you show the **single shortest step-by-step instruction block** for their current app only (for example, show *only* the Figma snippet in 3 plain steps — never dump unused `astro-docs` / `next-devtools` blocks on a designer).
+   - **Never silently edit global home-folder config files without explicit user approval.**
 
 ## 3. Global MCP Configuration by AI Client
 

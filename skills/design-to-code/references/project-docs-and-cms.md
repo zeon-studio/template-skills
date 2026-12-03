@@ -144,9 +144,12 @@ Create `AGENTS.md` at the root of the generated template repository (and optiona
 
 ---
 
-## 4. Tell the Designer About Their Slash Commands
+## 4. Handover Message for the Designer (Plain English, Zero Jargon)
 
-In your final handover message to the designer, include a short **"How to Use Your Slash Commands"** box in plain language:
+In your final handover reply to the designer, keep everything visual, clear, and friendly — **avoid dumping internal file structures or developer jargon**. Include:
 
-- **`/<project-slug>-guide`** — Use anytime in this project when you want to add a page, change colors/fonts in `theme.json`, add a blog/portfolio post, update navigation, or deploy updates (automatically follows `AGENTS.md` and keeps Sitepins + PageSpeed 100 intact).
-- **`/design-to-code`** — Use when starting a new template or converting a new Figma frame/page into Astro/Next.js code.
+1. **Your Site Summary:** Preview/live link, responsive check summary (Phone, Tablet, Small Laptop, Large Desktop), and actual Google PageSpeed scores.
+2. **Visual Editing (Sitepins CMS):** Explain simply that every page's text, images, navigation links, and blog/portfolio posts can be edited visually without touching code once connected to Sitepins.
+3. **Two Easy Shortcuts (`/slash-commands`) Anytime You Want AI Changes:**
+   - **`/<project-slug>-guide`** — *"Ask me to add a new section/page, swap your brand colors or fonts, publish a new post, or deploy an update while keeping your layout and PageSpeed score safe."*
+   - **`/design-to-code`** — *"Start a brand-new website or convert another Figma design anytime."*

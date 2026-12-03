@@ -38,7 +38,7 @@ Follow this guide in Phase 9 after local browser QA, Lighthouse ~100 verificatio
 
      *(Use `--private` if the designer requested a private repo in Phase 1.)*
    - If `gh` is not installed or not authenticated:
-     - Guide the user to run `gh auth login` (or create the repo on github.com and run `git remote add origin <repo-url> && git push -u origin main`).
+     - Ask via `ask_question` in plain words (*"Would you like to sign in to GitHub now so I can upload your site, or keep it on your computer for now?"*), and if they want to sign in, guide them through the browser login cleanly without raw CLI jargon.
 6. **Ongoing Update Rule:** All future updates happen directly on `main`:
 
    ```bash

@@ -180,36 +180,57 @@ function main() {
     }
   }
 
-  console.log("\nConfig File Status (also verify active session / plugin MCP tools):");
-  const missing = [];
-  for (const cap of CAPABILITIES) {
-    if (!cap.applies(framework)) continue;
+  console.log(
+    "\nDesigner-Facing Check (check active session tools FIRST; translate to plain non-dev words):",
+  );
+  const designerCaps = CAPABILITIES.filter(
+    (cap) => cap.id === "figma" || cap.id === "browser",
+  );
+  const frameworkCaps = CAPABILITIES.filter(
+    (cap) => cap.applies(framework) && cap.id !== "figma" && cap.id !== "browser",
+  );
+
+  const missingDesigner = [];
+  for (const cap of designerCaps) {
     const found = allServerNames.filter((n) => cap.matches(n));
     if (found.length > 0) {
       console.log(`  ✅ ${cap.label}: found [${found.join(", ")}]`);
-    } else {
-      const pluginHint =
-        cap.id === "browser"
-          ? " (unless already active via a client plugin/built-in tool)"
-          : "";
+    } else if (cap.id === "browser") {
       console.log(
-        `  ❌ ${cap.label}: NOT in MCP configs${pluginHint} — ${cap.neededFor()}`,
+        `  ℹ️ ${cap.label}: not in static MCP files (mark ✅ Ready if active via IDE plugin or built-in browser tool)`,
       );
-      missing.push(cap.id);
+    } else {
+      console.log(
+        `  ❌ ${cap.label}: not connected globally — ${cap.neededFor()}`,
+      );
+      missingDesigner.push(cap.id);
     }
   }
 
-  if (missing.length > 0) {
+  console.log(
+    "\nHandled Automatically in Phase 4 (`.mcp.json` — do NOT ask the designer to configure):",
+  );
+  for (const cap of frameworkCaps) {
+    const found = allServerNames.filter((n) => cap.matches(n));
+    const status =
+      found.length > 0
+        ? `already configured [${found.join(", ")}]`
+        : "auto-added to project `.mcp.json` in Phase 4";
+    console.log(`  • ${cap.label}: ${status}`);
+  }
+
+  console.log("\nNext Step for Agent:");
+  if (missingDesigner.length > 0) {
     console.log(
-      `\nAction required: Report configured + active session MCP status to the user, and ask whether to connect any missing MCP(s) (${missing.join(", ")}) globally via references/mcp-setup-guide.md or proceed with their confirmation.`,
+      `  Use \`ask_question\` in plain, non-technical words (never paste raw config paths or JSON upfront). Only show setup steps if the designer wants to connect Figma (or if no browser preview tool is active).`,
     );
   } else {
     console.log(
-      "\nAll applicable MCP entries were found in config files (also verify Figma OAuth / server status in active session tools).",
+      "  All designer-facing connections found in configs — confirm Figma sign-in / browser preview availability and ask to proceed cleanly.",
     );
   }
   console.log(
-    "\nPrecedence: Always prioritize astro-template-guidance / nextjs-template-guidance on top of Astro docs / next-devtools MCP.",
+    "  Precedence: Always prioritize astro-template-guidance / nextjs-template-guidance on top of Astro docs / next-devtools MCP.",
   );
 }
 
