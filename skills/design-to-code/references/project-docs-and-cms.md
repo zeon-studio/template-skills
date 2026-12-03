@@ -90,7 +90,7 @@ Install the framework guidance skill (`astro-template-guidance` for Astro or `ne
 node <path-to-design-to-code>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
 ```
 
-- **Git tracking choice:** Pass `--gitignore` if you want `.agents/skills/skill-creator`, `.agents/skills/<framework>-template-guidance`, and `.agents/skills/sitepins-cms-setup` ignored in `.gitignore`, or omit `--gitignore` to commit them alongside `.agents/skills/<project-slug>-guide`. (`setup-skill-creator.mjs` remains available if installing only `skill-creator`.)
+- **Git tracking choice:** Pass `--gitignore` if you want `.agents/skills/skill-creator`, `.agents/skills/<framework>-template-guidance`, and `.agents/skills/sitepins-cms-setup` ignored in `.gitignore`, or omit `--gitignore` to commit them alongside `.agents/skills/<project-slug>-guide`. (Pass `--only skill-creator` if you ever need to install only `skill-creator` without touching `.mcp.json`.)
 - **Author using `skill-creator`:** Read `.agents/skills/skill-creator/SKILL.md` first, then create the dedicated template skill at:
 
 ```text
