@@ -2,12 +2,16 @@
 
 This skill explains how the UI component architecture is structured in this Astro template.
 
+> **Multilingual repo?** (see `detect-mode.md`) Components read the language with `getLangFromUrl(Astro.url)`, load strings and menus with `getTranslations(lang)`, and build links with `slugSelector(path, lang)`. React islands receive `lang` as a prop. See `i18n-guidance.md` section 6.
+
 ## Component Architecture
 
-Components are grouped into two primary folders within `src/layouts/`:
+Components are grouped into four folders within `src/layouts/` (aliases from `tsconfig.json` in brackets):
 
-1. **`src/layouts/components/`**: Smaller, reusable UI elements.
-2. **`src/layouts/partials/`**: Larger page sections or layout wrappers.
+1. **`src/layouts/components/`** (`@/components/*`): Smaller, reusable `.astro` UI elements.
+2. **`src/layouts/partials/`** (`@/partials/*`): Larger page sections or layout wrappers.
+3. **`src/layouts/helpers/`** (`@/helpers/*`): React (`.tsx`) islands such as `SearchModal`, `Announcement`, `Disqus`.
+4. **`src/layouts/shortcodes/`** (`@/shortcodes/*`): MDX shortcodes (`Button`, `Accordion`, `Notice`, `Tabs`, `Video`, `Youtube`), auto-imported in `astro.config.mjs`.
 
 > [!IMPORTANT]
 > **Component Verification Required:** Because this skill is used across multiple templates, the components listed below are **JUST EXAMPLES**. Components may be missing, renamed, or structured differently depending on the specific template you are working with. **You MUST ALWAYS verify component existence and read their actual implementation by checking `src/layouts/components/` and `src/layouts/partials/` before attempting to use or modify them.**
@@ -16,11 +20,10 @@ Components are grouped into two primary folders within `src/layouts/`:
 
 Common examples often found here include:
 
-- `Base.astro` (the root HTML layout)
-- `Header.astro`
-- `Footer.astro`
-- `BlogCard.astro` (or `.tsx` — check the actual file extension)
-- `ThemeSwitcher.tsx`
+- `src/layouts/Base.astro` (the root HTML layout, including all SEO meta tags)
+- `partials/Header.astro`, `partials/Footer.astro`, `partials/PageHeader.astro`
+- `components/BlogCard.astro`, `components/ImageMod.astro`, `components/ThemeSwitcher.astro`
+- `helpers/SearchModal.tsx`, `helpers/Announcement.tsx`
 
 ## Astro vs. React Components (Islands Architecture)
 
@@ -40,18 +43,20 @@ This template heavily uses the **Astro Islands** architecture via `@astrojs/reac
 
   ```astro
   ---
-  import ThemeSwitcher from "@/components/ThemeSwitcher";
+  import SearchModal from "@/helpers/SearchModal";
   ---
 
-  <ThemeSwitcher client:load />
+  <SearchModal client:only="react" />
   ```
+
+  Astroplate's `Base.astro` uses `client:only="react"` for browser-only islands (`SearchModal`, `Announcement`). Use `client:load`, `client:idle`, or `client:visible` for islands that should also render on the server.
 
 ## Modifying Components
 
 When extending components:
 
 - **Styling**: Components generally use Tailwind utility classes directly.
-- **Data Fetching**: Data fetching (like `getCollection('blog')`) typically happens inside `.astro` files. The data is then passed as props down to React or nested Astro components.
+- **Data Fetching**: Data fetching (through `getSinglePage` / `getListPage` from `src/lib/contentParser.astro`, which wrap `getCollection`) happens inside `.astro` files. The data is then passed as props down to React or nested Astro components.
 
 ## Common Mistakes / What NOT to do
 

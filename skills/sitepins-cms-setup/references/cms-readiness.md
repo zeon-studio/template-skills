@@ -57,7 +57,7 @@ Do not assume it's present — check first, install if not:
 | Media dir | `public/images/` (or `src/assets/images/` for `image()` schemas) | `public/images/` | `public/images/` | `assets/images/` |
 | Media public base | `public` | `public` | `public` | `static` (or `exampleSite/static`) |
 | Loader | Astro Content Collections; **Zod schema in `src/content.config.ts`** (build fails on mismatch) | Custom parsers (`gray-matter`), e.g. `src/lib/contentParser.ts` — dir is hardcoded | **No built-in content layer.** Either `content-collections` (build-time, configured in `content-collections.ts`) or a hand-rolled `gray-matter` loader / `createServerFn` | Hugo content/layout pairing; templates read frontmatter directly |
-| Index/landing file | `-index.md` / `index.md` per template convention | same | same | `_index.md` = branch bundle (section landing); `page/index.md` = leaf bundle |
+| Index/landing file | `-index.md` / `index.md` per template convention | `_index.md` (Nextplate) / `-index.md` per template convention | `-index.md` / `index.md` per template convention | `_index.md` = branch bundle (section landing); `page/index.md` = leaf bundle |
 | Config files | `src/config/*.json` | `src/config/*.json` | `src/config/*.json` | `config/_default/*.toml`, `hugo.toml`, `data/`, `i18n/` |
 | Key gotchas | Frontmatter must satisfy `content.config.ts` Zod. Don't guess keys — read it. | Keys must match parser exactly (`categories` not `category`). Content only parsed from `src/content/`. | Content dir is **whatever the loader points at** — read `content-collections.ts` (or the loader) rather than assuming `src/content/`. Routes live in `src/routes/`; don't confuse route files with content. | **Multilingual**: content is under a language dir — read `languages.toml` before assuming paths. Section files (`sections/*.md`) need `build.render: "never"`. Author `author` must match an author `title`. Images via image module partial, not raw `<img>`. |
 
@@ -75,6 +75,8 @@ src/content/
 ├── about/-index.md          # (or index.md)
 └── contact/-index.md        # (or index.md)
 ```
+
+For **multilingual Astro / Next.js** templates, mirror the language layout the framework skill describes (its `references/i18n-guidance.md`): Astro nests a language folder inside each collection (`src/content/blog/english/`), Next.js nests collections inside a locale folder (`src/content/en/blog/`). With `content` set to `src/content`, schemas follow the same resolution rule: `schema/blog/english.json` (Astro) or `schema/en/blog.json` (Next.js), one per language.
 
 For **Hugo**, mirror the existing language tree instead (`content/english/blog/`, `content/english/authors/`, `content/english/sections/`, `content/english/about/_index.md`), and follow that repo's `content-management.md`.
 

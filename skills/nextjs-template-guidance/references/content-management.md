@@ -2,9 +2,11 @@
 
 This skill explains how to manage content collections within this Next.js template architecture.
 
+> **Multilingual repo?** (see `detect-mode.md`) Content lives under a locale folder first, `src/content/<locale>/<collection>/` (e.g. `en/blog/post-1.md`), with identical filenames per locale, and the content helpers are `async` and locale-aware. See `i18n-guidance.md` sections 3–4. Frontmatter and image rules here still apply.
+
 ## Content Architecture
 
-Content is primarily driven by Markdown (`.md`) and MDX (`.mdx`) files located in the `src/content/` directory.
+Content is driven by Markdown (`.md`) files located in the `src/content/` directory. Bodies are rendered as MDX through `next-mdx-remote` (`src/layouts/helpers/MDXContent.tsx`), so shortcodes from `src/layouts/shortcodes/` work inside `.md` files. Nextplate's `getSinglePage` only reads `.md` files, so don't create `.mdx` files unless the parser in `src/lib/contentParser.ts` accepts them.
 
 > [!IMPORTANT]
 > **Content Verification Required:** Because this skill is used across multiple templates, the collections and frontmatter schemas listed below are **JUST EXAMPLES**. Collections may be missing, renamed, or have different required fields depending on the specific template. **You MUST ALWAYS verify the available collections by listing the contents of `src/content/` and inspect existing markdown files to understand the actual frontmatter schema before creating or editing content.**
@@ -41,7 +43,7 @@ Every markdown file must start with YAML frontmatter.
 
 - Use kebab-case for filenames: `my-new-post.md`
 - The filename (without extension) becomes the URL slug (e.g., `/blog/my-new-post`).
-- For folder/section index pages, check the existing folder convention first — Themefisher Next.js templates commonly use `-index.md` (or `_index.md` / `index.md` in some templates).
+- For folder/section index pages, check the existing folder convention first — Nextplate and current Themefisher Next.js templates use `_index.md` (loaded with `getListPage("<folder>/_index.md")`; `getSinglePage` skips `_`-prefixed files). Some older templates use `-index.md`.
 
 ## Image Handling
 

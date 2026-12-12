@@ -2,6 +2,8 @@
 
 This skill explains how the UI component architecture is structured in this Next.js template and how to use the existing components.
 
+> **Multilingual repo?** (see `detect-mode.md`) Server Components translate with `getTranslations()` from `next-intl/server`, Client Components with `useTranslations()` from `next-intl`; `Header`/`Footer` receive `currentLocaleMenu` as a prop; use `ltr:`/`rtl:` Tailwind variants for direction-sensitive spacing. See `i18n-guidance.md` section 6.
+
 ## Component Architecture
 
 Components are grouped into two primary folders within `src/layouts/`:
@@ -19,13 +21,13 @@ The following are common examples you *might* find in the template:
 Located in `src/layouts/components/BlogCard.tsx`.
 - **Purpose**: Displays a single blog post preview.
 - **Props**: Receives a `data` object containing the parsed markdown content and frontmatter.
-- **Usage**: Commonly mapped over an array of posts in `src/app/blog/page.tsx` and `src/app/page.tsx`.
+- **Usage**: Mapped over arrays of posts in the blog list, pagination, taxonomy, author, and related-post pages (e.g. `src/app/blog/page.tsx`, `src/app/blog/page/[page]/page.tsx`, `src/app/categories/[single]/page.tsx`).
 
 ### `<SeoMeta />`
 Located in `src/layouts/partials/SeoMeta.tsx`.
 - **Purpose**: Injects SEO tags into the `<head>` of the document.
 - **Props**: `title`, `meta_title`, `description`, `image`.
-- **Usage**: Automatically used by the `layout.tsx` files or page components to set metadata. It falls back to `config.json` if props are omitted.
+- **Usage**: Rendered at the top of each page component (`<SeoMeta title={...} description={...} />`); `layout.tsx` does not set page metadata. It falls back to `config.json` → `metadata` if props are omitted.
 
 ### `<ThemeSwitcher />`
 Located in `src/layouts/components/ThemeSwitcher.tsx`.

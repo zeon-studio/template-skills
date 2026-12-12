@@ -12,11 +12,11 @@ We offer framework-specific skills so your AI agent gets exactly the context it 
 
 ### `nextjs-template-guidance`
 
-The unified handbook for **Next.js** based Themefisher templates.
+The unified handbook for **Next.js** based Themefisher templates. Detects single-language (`main`) vs multilingual (`next-intl`, `src/app/[locale]/`) projects and follows the matching structure.
 
 ### `astro-template-guidance`
 
-The unified handbook for **Astro** based Themefisher templates.
+The unified handbook for **Astro** based Themefisher templates. Detects single-language (`main`) vs multilingual (`src/pages/[...lang]/`) projects and follows the matching structure.
 
 ### `hugo-template-guidance`
 

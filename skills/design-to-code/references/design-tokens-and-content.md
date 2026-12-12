@@ -100,39 +100,20 @@ This guide pairs the design-to-code workflow with the standard **content-first, 
 - ❌ Storing copy in `src/data/*.ts`, `src/constants/*.ts`, or `export const features = [...]`.
 - ❌ Duplicating text across `config.json` and markdown files.
 
-### Required Directory Layout
+### Where Content Lives
 
-```text
-src/
-├── config/
-│   ├── config.json          # site (title, base_url, logo, favicon), settings, params, metadata, llms
-│   ├── menu.json            # main header menu & footer columns
-│   ├── social.json          # social URLs
-│   └── theme.json           # minimal colors + fonts
-├── content/
-│   ├── homepage/-index.md   # singleton: hero/banner, features, sections frontmatter
-│   ├── about/-index.md      # singleton: about page frontmatter + markdown body
-│   ├── contact/-index.md    # singleton: contact page frontmatter
-│   ├── sections/            # reusable section files (call-to-action.md, testimonial.md, faq.md)
-│   ├── pages/               # regular static pages (privacy-policy.md, terms.md, elements.mdx)
-│   ├── blog/                # collection: -index.md + post-*.md
-│   └── authors/             # collection: -index.md + author-*.md
-└── layouts/
-    ├── Base.astro           # (Astro) root HTML shell, SEO, Fonts API, Header, Footer
-    ├── components/          # atomic UI components (BlogCard, Logo, ThemeSwitcher, Social)
-    ├── partials/            # section & layout partials (Header, Footer, PageHeader, CallToAction)
-    └── shortcodes/          # MDX shortcodes (Button, Accordion, Notice, Tabs, Video)
-```
+Folder layout, singleton vs collection files, index filenames, and helper functions are defined by the framework guidance skill — read it instead of copying a layout from here:
+
+- **One language:** `.agents/skills/<framework>-template-guidance/references/content-management.md` and `project-architecture.md`.
+- **Multiple languages:** the same skill's `references/i18n-guidance.md` (content is split per language, and every file exists once per language).
+
+Typical content to plan for: homepage (hero, features, sections), about, contact, reusable `sections/` (call-to-action, testimonial, FAQ), regular `pages/` (privacy, terms), and growing collections (`blog/`, `authors/`, `projects/`).
 
 ### Framework Implementation Details
 
 #### Option A: Astro (`astro-template-guidance` conventions)
 
-- **Content Collections (`src/content.config.ts`):**
-  - Import `defineCollection` from `astro:content`, `glob` from `astro/loaders`, and `z` from `astro/zod` (Astro 6/7).
-  - Use `z.coerce.date().optional()` for dates and factory functions `default(() => ["others"])` for array defaults.
-  - Define explicit schemas for every folder in `src/content/` (`homepage`, `about`, `contact`, `blog`, `authors`, `pages`, `ctaSection`, etc.) so `astro build` catches any frontmatter mismatch.
-  - Use `src/lib/contentParser.astro` (`getSinglePage` excluding `-index.md` via `!id.startsWith("-")` and drafts; `getListPage(collection, "-index")`), and render markdown bodies via `render(entry)` from `astro:content`.
+- **Content Collections, routing, and helpers:** follow `astro-template-guidance` (`content-management.md`, `adding-new-pages.md`, and `i18n-guidance.md` for multiple languages). Define an explicit Zod schema for every content folder so `astro build` catches frontmatter mismatches.
 - **Images (Sitepins-friendly):** Prefer storing images in `public/images/` referenced as `/images/...` and rendering via `src/layouts/components/ImageMod.astro` (`import.meta.glob("/public/images/...")` + `astro:assets` `<Image />` with `sharp()`), OR if using `image()` Zod schemas with `src/assets/images/`, set `.sitepins/config.json` `"media": "src/assets/images"`.
 - **Fonts:** Use Astro's built-in `fonts` config in `astro.config.mjs` (parsed from `src/config/theme.json`) and `<Font cssVariable={cssVar} preload />` in `Base.astro`.
 - **Interactivity:** Keep pages `.astro` (0 KB JS) by default. Use React `.tsx` islands only for interactive controls (`SearchModal`, `ThemeSwitcher`, complex forms/carousels) with `client:idle` or `client:visible` (avoid `client:load` unless needed immediately on first paint; use `client:only="react"` for client-only browser state like localStorage banners).
@@ -140,8 +121,7 @@ src/
 
 #### Option B: Next.js (`nextjs-template-guidance` conventions)
 
-- **App Router (`src/app/`):** Strictly use `src/app/` (never `pages/`). Use `[regular]/page.tsx` for markdown pages in `src/content/pages/`.
-- **Content Parser (`src/lib/contentParser.ts`):** Parse `src/content/` YAML frontmatter + Markdown/MDX via `gray-matter` and `next-mdx-remote` (or `marked`), filtering `draft: true` in production.
+- **App Router, content parser, and routing:** follow `nextjs-template-guidance` (`adding-new-pages.md`, `content-management.md`, and `i18n-guidance.md` for multiple languages — `[locale]` routes, `next-intl`). Never create a root `pages/` directory.
 - **Metadata:** Use ONE metadata strategy consistently across routes — either Next.js `generateMetadata` / `export const metadata` OR `<SeoMeta />`, never both on the same route (prevents duplicate `<title>` / `<meta>` tags).
 - **Fonts:** Load Google Fonts cleanly via `next/font/google` matching `theme.json` or CSS font variables with `display: "swap"`.
 - **Server vs Client Components:** Keep `page.tsx`, sections, and cards as Server Components; put `"use client"` only on tiny interactive leaf components (`ThemeSwitcher`, mobile menu toggle if stateful, search modal).
@@ -150,6 +130,6 @@ src/
 
 ## 4. Centralize Global Chrome in `src/config/`
 
-- **Header & Footer links:** Always read from `src/config/menu.json` — never hardcode nav links in `Header` or `Footer`.
+- **Header & Footer links:** Always read from the menu config (`src/config/menu.json`, or `menu.<lang>.json` per language in multilingual projects — see the framework skill) — never hardcode nav links in `Header` or `Footer`.
 - **Site branding & toggles:** Logo (`logo`, `logo_darkmode`, `logo_width`, `logo_height`, `logo_text`), favicon, `base_url`, `sticky_header`, `theme_switcher`, `search`, `navigation_button`, `copyright`, and SEO fallback `metadata` live in `src/config/config.json`.
 - **Social links:** Live in `src/config/social.json` (`{ "main": [{ "name", "icon", "link" }] }` per [boilerplate-blueprint.md](./boilerplate-blueprint.md)).

@@ -1,33 +1,29 @@
 # Script Usage
 
-This reference covers package manager detection, common commands, and custom Node.js scripts in Next.js templates.
+This reference covers the package manager (pnpm), common commands, and custom Node.js scripts in Next.js templates.
 
 > [!IMPORTANT]
 > **Script Verification Required:** Because this skill is used across multiple templates, the scripts and commands below are **EXAMPLES**. Scripts may be missing, renamed, or behave differently in a given repo. **Always read `package.json` and inspect `scripts/` before executing commands or assuming behavior.**
 
-## Package Manager Detection
+## Package Manager: pnpm
 
-Detect `<pm>` before running any command rather than assuming `pnpm`:
+Themefisher templates use **pnpm**. Run every install and script with pnpm:
 
-1. Check `package.json` for a `"packageManager"` field (authoritative if present).
-2. Otherwise check the project root for a lockfile:
-   - `pnpm-lock.yaml` → `pnpm`
-   - `package-lock.json` → `npm`
-   - `yarn.lock` → `yarn`
-   - `bun.lock` / `bun.lockb` → `bun`
-3. If no lockfile exists yet, default to `pnpm`.
-
-Remember that `npm` requires `npm run <script>` for custom scripts, while `pnpm`, `yarn`, and `bun` accept `<pm> <script>`.
+- Install / add packages: `pnpm install`, `pnpm add <pkg>`, `pnpm add -D <pkg>` (never hand-write versions).
+- Scripts: `pnpm dev`, `pnpm build`, `pnpm <script>`.
+- One-off CLIs: `pnpm dlx <tool>` (or `pnpm exec <tool>` for an installed binary) instead of `npx`.
+- **Never** use `npm install`, `npm run`, `npx`, `yarn`, or `bun` in these templates.
+- If the repo has `package-lock.json`, `yarn.lock`, or `bun.lock`/`bun.lockb` instead of `pnpm-lock.yaml`, or `package.json` → `packageManager` names another tool, don't mix managers silently: tell the user and ask before switching it to pnpm (`pnpm import`, then remove the old lockfile).
 
 ## Example Commands (Verify in `package.json`)
 
-### `<pm> dev`
+### `pnpm dev`
 
 Starts the local development server.
 
 - **What it does**: Typically runs `next dev` alongside watch scripts — `themeGenerator.mjs --watch` to hot-reload CSS variables when `theme.json` changes, and `jsonGenerator.mjs` to keep the search index up to date.
 
-### `<pm> build`
+### `pnpm build`
 
 Compiles the application for production.
 
@@ -35,18 +31,18 @@ Compiles the application for production.
 
 ### `postbuild`
 
-Runs automatically after `<pm> build` when defined in `package.json`.
+Runs automatically after `pnpm build` when defined in `package.json`.
 
 - **What it does**: Often runs `next-sitemap` for XML sitemaps and `node scripts/llmsGenerator.mjs` to generate `llms.txt` / `llms-full.txt`.
 
-### `<pm> remove-darkmode`
+### `pnpm remove-darkmode`
 
 Optional utility script in templates that include it: runs `scripts/removeDarkmode.mjs` and formats the codebase to strip dark mode support permanently (confirm with the user before running).
 
 ## The `scripts/` Directory
 
 - **`themeGenerator.mjs`**: Reads `src/config/theme.json` and emits CSS variables into `src/styles/generated-theme.css`.
-- **`jsonGenerator.mjs`**: Scans searchable markdown folders (`config.json` → `settings.searchable_folders`) and builds `search.json` for `<SearchModal />`.
+- **`jsonGenerator.mjs`**: Scans searchable markdown folders (`config.json` → `settings.searchable_folders`) and builds `search.json` for `<SearchModal />`. In multilingual repos it loops every locale in `config.json` → `internationalization.locales`, reads `src/content/<locale>/<folder>/`, and tags each entry with `locale`.
 - **`llmsGenerator.mjs`**: Generates `llms.txt` / `llms-full.txt` based on `config.json` → `llms`.
 
 ## Common Mistakes / What NOT to do

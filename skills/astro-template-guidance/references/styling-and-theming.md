@@ -11,7 +11,7 @@ The color palette and typography are controlled centrally via `src/config/theme.
 
 ### How it works
 
-A Node.js script (`scripts/themeGenerator.js`) reads `theme.json` and auto-generates `src/styles/generated-theme.css`. This script runs automatically during `<pm> dev` and `<pm> build`.
+A Node.js script (`scripts/themeGenerator.js`) reads `theme.json` and auto-generates `src/styles/generated-theme.css`. This script runs automatically during `pnpm dev` and `pnpm build`.
 
 ### Changing Colors
 

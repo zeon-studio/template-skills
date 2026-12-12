@@ -2,6 +2,8 @@
 
 This skill explains how to manage content collections within this Astro template architecture.
 
+> **Multilingual repo?** (see `detect-mode.md`) Content lives one level deeper, in `src/content/<collection>/<contentDir>/` (e.g. `blog/english/post-1.md`), with identical filenames per language, and `getListPage`/`getSinglePage` take a `lang` argument. See `i18n-guidance.md` sections 3–4. Everything else here (Zod schema, frontmatter, images) still applies.
+
 ## Content Architecture
 
 Content is driven by Markdown (`.md`) and MDX (`.mdx`) files located in the `src/content/` directory and managed via the **Astro Content Collections API**.
@@ -20,7 +22,7 @@ Common examples often found here include:
 
 ## Frontmatter Schema (`src/content.config.ts`)
 
-Unlike simpler systems, this template validates frontmatter with Zod in `src/content.config.ts` (using `defineCollection` from `astro:content`, `glob` from `astro/loaders`, and `z` from `astro/zod` in Astro 6 or `astro:content` in Astro 5). If a markdown file's frontmatter violates the schema, the Astro build fails.
+Unlike simpler systems, this template validates frontmatter with Zod in `src/content.config.ts` (using `defineCollection` from `astro:content`, `glob` from `astro/loaders`, and `z` from `astro/zod`; older templates may import `z` from `astro:content`, so follow what the file already imports). If a markdown file's frontmatter violates the schema, the Astro build fails.
 
 **Always read `src/content.config.ts` for the exact required fields and types for a given collection.**
 

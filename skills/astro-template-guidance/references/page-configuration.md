@@ -2,6 +2,8 @@
 
 This skill explains how to configure global settings, navigation, social links, and SEO metadata in this Astro template.
 
+> **Multilingual repo?** (see `detect-mode.md`) There is no `menu.json`: each language has `src/config/menu.<lang>.json`, UI strings live in `src/i18n/<lang>.json`, languages are listed in `src/config/language.json`, and `config.json` → `settings` adds `default_language`, `disable_languages`, and `default_language_in_subdir`. See `i18n-guidance.md`.
+
 ## Global Configuration Files
 
 The primary configuration files are located in `src/config/`. These are JSON files that control various aspects of the site.
@@ -48,7 +50,7 @@ SEO is handled dynamically, with fallbacks:
 1. **Per-Page Basis**: Defined in the frontmatter of individual markdown files (`title`, `meta_title`, `description`, `image`).
 2. **Global Fallback**: If a specific page lacks SEO fields, the system falls back to `config.json` -> `metadata`.
 
-The `<SeoMeta />` component orchestrates this metadata injection into the `<head>`.
+In Astroplate the `<head>` tags (title, description, Open Graph, Twitter, canonical, noindex) are rendered by `src/layouts/Base.astro` from the `title`, `meta_title`, `description`, `image`, `canonical`, and `noindex` props each page passes to `<Base>`. There is no separate SEO component; some other Astro themes add one, so check `Base.astro` first.
 
 ## Common Mistakes / What NOT to do
 

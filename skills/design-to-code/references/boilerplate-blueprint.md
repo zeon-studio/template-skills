@@ -2,6 +2,8 @@
 
 When `design-to-code` runs in a brand-new or existing workspace, **strictly follow this exact template architecture and `.agents/skills/<framework>-template-guidance/SKILL.md` FIRST (on top of any generic `Astro docs` / `next-devtools` MCP guidance)** so every generated Astro or Next.js project shares clean conventions, works reliably with Sitepins CMS, and avoids generic starter drift.
 
+> **Scope of this file:** only what a from-scratch build needs on top of the framework skill — the project-level files `design-to-code` adds, starter config values, the theme pipeline, and packages. Folder layout, content paths, menus, routing, and the single-language vs multilingual structure are owned by the framework skill (`references/project-architecture.md`, `references/detect-mode.md`, `references/i18n-guidance.md`). The `src/` trees below show the **single-language** starter; for **multiple languages**, build the multilingual structure exactly as the framework skill's `references/i18n-guidance.md` describes instead of adapting these trees by hand.
+
 ---
 
 ## 1. Canonical Directory Structure
@@ -32,7 +34,7 @@ When `design-to-code` runs in a brand-new or existing workspace, **strictly foll
 └── src/
     ├── config/
     │   ├── config.json
-    │   ├── menu.json
+    │   ├── menu.json                 # single-language only; multilingual menus/strings per framework i18n-guidance.md
     │   ├── social.json
     │   └── theme.json
     ├── content/                      # ALL editable copy & structured data (.md / .mdx)
@@ -70,10 +72,10 @@ When `design-to-code` runs in a brand-new or existing workspace, **strictly foll
 
 Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`components/`, `partials/`, `shortcodes/`, `helpers/`), `src/styles/`, `public/.well-known/sitepins.json`, and `scripts/*.mjs` layout, with:
 
-- `.mcp.json` — `{ "mcpServers": { "next-devtools": { "command": "npx", "args": ["-y", "next-devtools-mcp@latest"] } } }` (and `.agents/skills/nextjs-template-guidance/`).
+- `.mcp.json` — `{ "mcpServers": { "next-devtools": { "command": "pnpm", "args": ["dlx", "next-devtools-mcp@latest"] } } }` (and `.agents/skills/nextjs-template-guidance/`).
 - `next.config.mjs` (or `.ts`) — set `output: "export"` + `images: { unoptimized: true }` if targeting GitHub Pages or static Cloudflare hosting.
-- `src/app/` — App Router routes (`layout.tsx`, `page.tsx`, `[regular]/page.tsx`, `not-found.tsx`, `blog/page.tsx`, `blog/[single]/page.tsx`, etc.). **Never** create a root `pages/` directory.
-- `src/lib/contentParser.ts` — `getListPage` and `getSinglePage`/`getSinglePages` using `gray-matter`, skipping `-`/`_`-prefixed index files and `draft: true` in production.
+- `src/app/` — App Router routes (`layout.tsx`, `page.tsx`, `[regular]/page.tsx`, `not-found.tsx`, `blog/page.tsx`, `blog/[single]/page.tsx`, etc.; multilingual projects nest them under `src/app/[locale]/` per the framework skill). **Never** create a root `pages/` directory.
+- `src/lib/contentParser.ts` — `getListPage` and `getSinglePage` using `gray-matter`, skipping `_`-prefixed index files and `draft: true` in production. Next.js content uses `_index.md` (not `-index.md`) for singletons and section indexes.
 - `src/layouts/partials/SeoMeta.tsx` (or Next.js `generateMetadata` / `export const metadata` — pick ONE strategy consistently so `<title>` and `<meta>` tags never duplicate).
 - Dark mode via `next-themes` (`attribute="class"` matching `@custom-variant dark (&:where(.dark, .dark *));` in `main.css`).
 
@@ -148,29 +150,9 @@ Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`component
 }
 ```
 
-### `src/config/menu.json`
+### Menus
 
-```json
-{
-  "main": [
-    { "name": "Home", "url": "/" },
-    { "name": "About", "url": "/about" },
-    {
-      "name": "Pages",
-      "url": "",
-      "hasChildren": true,
-      "children": [
-        { "name": "Blog", "url": "/blog" },
-        { "name": "Contact", "url": "/contact" }
-      ]
-    }
-  ],
-  "footer": [
-    { "name": "About", "url": "/about" },
-    { "name": "Privacy Policy", "url": "/privacy-policy" }
-  ]
-}
-```
+Header/footer menus are not repeated here: create them in the shape and file(s) the framework skill defines for the chosen language mode — `src/config/menu.json` for one language (`references/page-configuration.md`), or one `src/config/menu.<lang>.json` per language for multilingual (`references/i18n-guidance.md`). Multilingual projects also add the language settings that `i18n-guidance.md` lists to `config.json`.
 
 ### `src/config/social.json`
 
@@ -230,7 +212,7 @@ Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`component
 
 ## 5. Package Installation & Scripts (Always Latest Versions)
 
-**CRITICAL:** Never hand-write or guess package version strings (such as `"astro": "^5.x"` or `"packageManager": "pnpm@10.0.0"`) in `package.json` from training memory. Outdated majors break Astro 6/7 APIs (`astro/zod`, built-in `fonts` API), Tailwind CSS v4 plugins, and `pnpm` compatibility.
+**CRITICAL:** Never hand-write or guess package version strings (such as an old `"astro"` major or `"packageManager": "pnpm@10.0.0"`) in `package.json` from training memory. New sites always use the **latest Astro release**; outdated majors break current Astro APIs (`astro/zod`, built-in `fonts` API), Tailwind CSS v4 plugins, and `pnpm` compatibility. `audit-template.mjs` checks the installed Astro major against the latest published one.
 
 ### Detect Package Manager Version Live
 
@@ -240,7 +222,7 @@ Run the installed package manager before writing `"packageManager"` (default to 
 pnpm --version
 ```
 
-Set `"packageManager": "pnpm@<exact-installed-version>"` from the live output (or omit `"packageManager"` if unsure; optionally check latest CLI via `npm view pnpm version`).
+Set `"packageManager": "pnpm@<exact-installed-version>"` from the live output (or omit `"packageManager"` if unsure; optionally check latest CLI via `pnpm view pnpm version`). Use pnpm for everything — never `npm`, `npx`, `yarn`, or `bun`.
 
 ### Install Latest Packages via CLI (Never Hand-Type Versions)
 
@@ -271,6 +253,9 @@ pnpm add -D tailwindcss @tailwindcss/vite @tailwindcss/forms @tailwindcss/typogr
 # Runtime dependencies
 pnpm add next react react-dom sharp gray-matter next-mdx-remote
 
+# Multiple languages only (structure per nextjs-template-guidance references/i18n-guidance.md)
+# pnpm add next-intl
+
 # Dev & Tailwind / build tooling
 pnpm add -D tailwindcss @tailwindcss/postcss @tailwindcss/forms @tailwindcss/typography typescript @types/node @types/react @types/react-dom eslint eslint-config-next prettier prettier-plugin-tailwindcss concurrently
 ```
@@ -295,8 +280,8 @@ Ensure `package.json` includes full DX & CI scripts matching real production tem
 
   ```json
   "scripts": {
-    "dev": "concurrently \"node scripts/themeGenerator.js --watch\" \"next dev\"",
-    "build": "node scripts/themeGenerator.js && next build",
+    "dev": "concurrently \"node scripts/themeGenerator.mjs --watch\" \"next dev\"",
+    "build": "node scripts/themeGenerator.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -314,4 +299,4 @@ pnpm outdated
 pnpm dlx npm-check-updates
 ```
 
-If any installed package or `packageManager` field lags behind current majors, update via `pnpm update --latest` (or `pnpm dlx npm-check-updates -u && pnpm install`) and re-run `pnpm run build`.
+If any installed package or `packageManager` field lags behind current majors, update via `pnpm update --latest` (or `pnpm dlx npm-check-updates -u && pnpm install`) and re-run `pnpm build`.

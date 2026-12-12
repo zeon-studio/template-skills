@@ -4,6 +4,7 @@
  * Standard template architecture contracts and sp-core Sitepins rules.
  */
 
+import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 
@@ -59,13 +60,125 @@ function listFilesRecursive(dir, exts) {
   return results;
 }
 
-function validateConfigsAndTheme(root, errors, warnings) {
-  for (const cfgFile of [
-    "config.json",
-    "menu.json",
-    "social.json",
-    "theme.json",
-  ]) {
+// Single-language (main branch) vs multilingual (multilingual branch) structure.
+// The framework guidance skill's references/detect-mode.md is the source of truth;
+// this only mirrors its signals so the audit checks the right files.
+function detectLanguageMode(root, isAstro, isNext) {
+  const exists = (rel) => fs.existsSync(path.join(root, rel));
+  const mode = { multilingual: false, languages: [], contentDirs: [] };
+
+  if (
+    isAstro &&
+    (exists("src/config/language.json") || exists("src/pages/[...lang]"))
+  ) {
+    mode.multilingual = true;
+    const langs = exists("src/config/language.json")
+      ? JSON.parse(
+          fs.readFileSync(path.join(root, "src/config/language.json"), "utf8"),
+        )
+      : [];
+    if (Array.isArray(langs)) {
+      mode.languages = langs.map((l) => l.languageCode).filter(Boolean);
+      mode.contentDirs = langs
+        .map((l) => l.contentDir || l.languageCode)
+        .filter(Boolean);
+    }
+  } else if (
+    isNext &&
+    (exists("src/app/[locale]") || exists("src/i18n/routing.ts"))
+  ) {
+    mode.multilingual = true;
+    try {
+      const cfg = JSON.parse(
+        fs.readFileSync(path.join(root, "src/config/config.json"), "utf8"),
+      );
+      mode.languages = (cfg.internationalization?.locales || [])
+        .map((l) => l.value)
+        .filter(Boolean);
+      mode.contentDirs = [...mode.languages];
+    } catch {
+      // config.json problems are reported by validateConfigsAndTheme.
+    }
+  }
+  return mode;
+}
+
+function validateLanguageFiles(root, isAstro, isNext, mode, errors, warnings) {
+  if (!mode.multilingual) {
+    for (const rel of [
+      "src/config/language.json",
+      "src/pages/[...lang]",
+      "src/app/[locale]",
+    ]) {
+      if (fs.existsSync(path.join(root, rel))) {
+        warnings.push(
+          `Single-language project contains multilingual file ${rel}.`,
+        );
+      }
+    }
+    return;
+  }
+
+  if (mode.languages.length === 0) {
+    errors.push(
+      isAstro
+        ? "Multilingual Astro project: src/config/language.json is missing or lists no languages."
+        : "Multilingual Next.js project: config.json → internationalization.locales is missing or empty.",
+    );
+    return;
+  }
+
+  if (fs.existsSync(path.join(root, "src/config/menu.json"))) {
+    warnings.push(
+      "Multilingual project still has src/config/menu.json; menus belong in src/config/menu.<lang>.json.",
+    );
+  }
+
+  for (const lang of mode.languages) {
+    for (const rel of [
+      `src/config/menu.${lang}.json`,
+      `src/i18n/${lang}.json`,
+    ]) {
+      const full = path.join(root, rel);
+      if (!fs.existsSync(full))
+        errors.push(`Missing ${rel} for language "${lang}".`);
+      else readJson(full, errors);
+    }
+  }
+
+  const contentRoot = path.join(root, "src/content");
+  if (!fs.existsSync(contentRoot)) return;
+
+  if (isNext) {
+    for (const dir of mode.contentDirs) {
+      if (!fs.existsSync(path.join(contentRoot, dir))) {
+        errors.push(`Missing src/content/${dir}/ for locale "${dir}".`);
+      }
+    }
+  }
+
+  if (isAstro) {
+    const collections = fs
+      .readdirSync(contentRoot, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+    for (const collection of collections) {
+      for (const dir of mode.contentDirs) {
+        if (!fs.existsSync(path.join(contentRoot, collection, dir))) {
+          warnings.push(
+            `src/content/${collection}/ has no "${dir}/" folder; every collection needs one folder per language contentDir.`,
+          );
+        }
+      }
+    }
+  }
+}
+
+function validateConfigsAndTheme(root, mode, errors, warnings) {
+  const configFiles = mode.multilingual
+    ? ["config.json", "social.json", "theme.json"]
+    : ["config.json", "menu.json", "social.json", "theme.json"];
+  for (const cfgFile of configFiles) {
     const full = path.join(root, "src/config", cfgFile);
     if (!fs.existsSync(full)) {
       errors.push(`Missing src/config/${cfgFile}.`);
@@ -172,11 +285,16 @@ function validateContentAndSeo(root, isAstro, isNext, errors, warnings) {
   }
 
   if (isNext) {
-    const hasNotFound =
-      fs.existsSync(path.join(root, "src/app/not-found.tsx")) ||
-      fs.existsSync(path.join(root, "src/app/not-found.jsx"));
+    const hasNotFound = [
+      "src/app/not-found.tsx",
+      "src/app/not-found.jsx",
+      "src/app/[locale]/not-found.tsx",
+      "src/app/[locale]/not-found.jsx",
+    ].some((rel) => fs.existsSync(path.join(root, rel)));
     if (!hasNotFound) {
-      warnings.push("Missing src/app/not-found.tsx.");
+      warnings.push(
+        "Missing not-found.tsx (src/app/ for single-language, src/app/[locale]/ for multilingual).",
+      );
     }
   }
 
@@ -403,10 +521,11 @@ function extractMajor(spec) {
 
 const PACKAGE_FLOOR_RULES = [
   {
+    // No fixed floor: new sites must be on the latest Astro major (checked live).
     name: "astro",
-    minMajor: 6,
+    latest: true,
     severity: "error",
-    reason: "required for astro/zod & built-in Fonts API (install latest Astro via `pnpm add astro`)",
+    reason: "new sites start on the latest Astro release (`pnpm add astro@latest`)",
   },
   {
     name: "tailwindcss",
@@ -430,7 +549,8 @@ const PACKAGE_FLOOR_RULES = [
     name: "next",
     minMajor: 15,
     severity: "error",
-    reason: "required for modern Next.js App Router baseline (install latest via `pnpm add next`)",
+    reason:
+      "required for modern Next.js App Router baseline (install latest via `pnpm add next`)",
   },
   {
     name: "react",
@@ -452,6 +572,20 @@ const DEV_ONLY_TOOLING = new Set([
   "eslint",
 ]);
 
+// Latest published major from the registry, or null when it can't be reached.
+function latestMajor(name) {
+  try {
+    const out = execFileSync("pnpm", ["view", name, "version"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 20000,
+    });
+    return extractMajor(out.trim());
+  } catch {
+    return null;
+  }
+}
+
 function validatePackages(root, isAstro, isNext, errors, warnings) {
   const pkgPath = path.join(root, "package.json");
   if (!fs.existsSync(pkgPath)) return;
@@ -467,7 +601,21 @@ function validatePackages(root, isAstro, isNext, errors, warnings) {
     const spec = allDeps[rule.name];
     if (!spec) continue;
     const major = extractMajor(spec);
-    if (major !== null && major < rule.minMajor) {
+    if (major === null) continue;
+    if (rule.latest) {
+      const latest = latestMajor(rule.name);
+      if (latest === null) {
+        warnings.push(
+          `Could not check the latest "${rule.name}" version (registry unreachable); make sure package.json uses the latest release.`,
+        );
+      } else if (major < latest) {
+        const msg = `package.json "${rule.name}": "${spec}" is not the latest major (v${latest}); ${rule.reason}.`;
+        if (rule.severity === "error") errors.push(msg);
+        else warnings.push(msg);
+      }
+      continue;
+    }
+    if (major < rule.minMajor) {
       const msg = `package.json "${rule.name}": "${spec}" is below major v${rule.minMajor} (${rule.reason}).`;
       if (rule.severity === "error") errors.push(msg);
       else warnings.push(msg);
@@ -525,9 +673,24 @@ function main() {
     warnings.push("Neither astro.config.* nor next.config.* detected at root.");
   }
 
+  let mode = { multilingual: false, languages: [], contentDirs: [] };
+  try {
+    mode = detectLanguageMode(target, isAstro, isNext);
+  } catch (err) {
+    errors.push(`Could not read language config: ${err.message}`);
+  }
+  console.log(
+    `ℹ️  Language mode: ${
+      mode.multilingual
+        ? `multilingual (${mode.languages.join(", ") || "no languages found"})`
+        : "single-language"
+    }`,
+  );
+
   validatePackages(target, isAstro, isNext, errors, warnings);
   validateContentAndSeo(target, isAstro, isNext, errors, warnings);
-  validateConfigsAndTheme(target, errors, warnings);
+  validateConfigsAndTheme(target, mode, errors, warnings);
+  validateLanguageFiles(target, isAstro, isNext, mode, errors, warnings);
   validateStylesAndHardcodedHex(target, warnings);
   validateDocsAndSkills(target, isAstro, isNext, errors, warnings);
   validateSitepins(target, errors, warnings);

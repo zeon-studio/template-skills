@@ -2,6 +2,8 @@
 
 This skill explains how to configure global settings, navigation, social links, and SEO metadata in this Next.js template.
 
+> **Multilingual repo?** (see `detect-mode.md`) There is no `menu.json`: each locale has `src/config/menu.<locale>.json` (loaded by `getLocaleMenu` in `src/app/[locale]/layout.tsx`), UI strings live in `src/i18n/<locale>.json`, and locales are configured in `config.json` → `internationalization`. See `i18n-guidance.md`.
+
 ## Global Configuration Files
 
 The primary configuration files are located in `src/config/`. These are JSON files that control various aspects of the site.

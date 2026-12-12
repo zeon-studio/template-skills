@@ -2,6 +2,8 @@
 
 This skill explains how to add new pages utilizing Astro's file-based routing combined with this template's custom Markdown architecture.
 
+> **Multilingual repo?** (see `detect-mode.md`) The paths below are the single-language layout. In a multilingual repo, markdown pages go in `src/content/pages/<contentDir>/` for every language, custom pages go in `src/pages/[...lang]/` with a `getStaticPaths` over `supportedLang`, menu links go in every `src/config/menu.<lang>.json`, and internal links use `slugSelector()`. Follow the recipes in `i18n-guidance.md` instead of the steps below.
+
 ## How Routing Works
 
 This project uses **Astro's file-based router** located in `src/pages/`.

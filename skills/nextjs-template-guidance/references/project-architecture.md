@@ -2,6 +2,8 @@
 
 This skill provides a high-level map of the Next.js template ecosystem, built on Next.js 16.1+ App Router and Tailwind CSS v4.
 
+> **Multilingual repo?** (see `detect-mode.md`) The tree below is the single-language layout. Multilingual repos add `next-intl`, `src/i18n/` (`routing.ts`, `request.ts`, `<locale>.json`), `src/proxy.ts`, `src/lib/getLocaleMenu.ts`, RTL helpers, and `menu.<locale>.json` (instead of `menu.json`); routes move to `src/app/[locale]/` and content to `src/content/<locale>/<collection>/`. See `i18n-guidance.md`.
+
 ## High-Level Folder Structure
 
 > [!IMPORTANT]
@@ -31,9 +33,9 @@ Common architecture examples include:
 This template functions as a Git-based CMS. Here is how data moves through the system:
 
 1. **Content Definition**: A user creates `src/content/blog/my-post.md`.
-2. **Data Parsing**: Functions inside `src/lib/` (e.g., `getSinglePage`, `getRegularPage`) are called by Next.js Server Components. These functions read the file system, parse the frontmatter using `gray-matter`, and return structured JSON.
+2. **Data Parsing**: Functions in `src/lib/contentParser.ts` (`getListPage` for single files like `blog/_index.md`, `getSinglePage` for every file in a folder) are called by Next.js Server Components. These functions read the file system, parse the frontmatter using `gray-matter`, and return structured JSON.
 3. **Routing**: The `src/app/blog/[single]/page.tsx` dynamic route catches the URL `/blog/my-post`.
-4. **Rendering**: The page component receives the parsed markdown data, renders the HTML using `next-mdx-remote` or `marked`, and wraps it in UI components from `src/layouts/`.
+4. **Rendering**: The page component receives the parsed markdown data, renders the body with `MDXContent` (`next-mdx-remote`) and short inline strings with `markdownify` (`marked`), and wraps it in UI components from `src/layouts/`.
 
 ## What to Edit vs. What to NEVER Touch
 
@@ -52,7 +54,7 @@ This template functions as a Git-based CMS. Here is how data moves through the s
 
 ## Build Pipeline Architecture
 
-When `<pm> dev` or `<pm> build` runs (see `references/script-usage.md` for package manager detection), `package.json` scripts typically orchestrate:
+When `pnpm dev` or `pnpm build` runs (see `references/script-usage.md`), `package.json` scripts typically orchestrate:
 
 1. `node scripts/themeGenerator.mjs` -> Compiles `theme.json` to `generated-theme.css`.
 2. `node scripts/jsonGenerator.mjs` -> Often generates a search index (`search.json`) from markdown files.

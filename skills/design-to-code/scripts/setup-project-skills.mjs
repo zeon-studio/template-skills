@@ -7,9 +7,16 @@
  *   - `sitepins-cms-setup`
  *   - `skill-creator` (pinned at commit e599fbcef8b361848e833ec5e3f5de10f450dac7)
  *
+ * Skills that are already installed are compared with the latest source and
+ * replaced when they differ, so an outdated `astro-template-guidance` /
+ * `nextjs-template-guidance` (or any other listed skill) is refreshed on every run.
+ * Pass --no-update to leave existing skills untouched.
+ *
  * Usage:
- *   node setup-project-skills.mjs [target_dir] [--framework astro|nextjs] [--only skill1,skill2] [--gitignore] [--force] [--remote] [--no-mcp]
+ *   node setup-project-skills.mjs [target_dir] [--framework astro|nextjs] [--only skill1,skill2] [--gitignore] [--force] [--no-update] [--remote] [--no-mcp]
  */
+
+import crypto from "crypto";
 
 import { execFileSync } from "child_process";
 import fs from "fs";
@@ -40,8 +47,8 @@ const FRAMEWORK_MCP_SERVERS = {
     serverName: "next-devtools",
     matchPattern: /next[-_]?devtools|\bnext\b/i,
     config: {
-      command: "npx",
-      args: ["-y", "next-devtools-mcp@latest"],
+      command: "pnpm",
+      args: ["dlx", "next-devtools-mcp@latest"],
     },
   },
 };
@@ -104,11 +111,34 @@ function copyFilteredDir(srcDir, destDir, ignoreFiles = new Set([".DS_Store"])) 
   }
 }
 
-function placeSkill(srcDir, destDir, spec, force) {
+function hashSkillDir(dir, ignoreFiles = new Set([".DS_Store"])) {
+  const hash = crypto.createHash("sha256");
+  const walk = (current, rel) => {
+    const entries = fs
+      .readdirSync(current, { withFileTypes: true })
+      .filter((entry) => !ignoreFiles.has(entry.name))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const relPath = rel ? `${rel}/${entry.name}` : entry.name;
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(full, relPath);
+      } else {
+        hash.update(`${relPath}\0`);
+        hash.update(fs.readFileSync(full));
+        hash.update("\0");
+      }
+    }
+  };
+  walk(dir, "");
+  return hash.digest("hex");
+}
+
+function placeSkill(srcDir, destDir, spec, replace) {
   if (!fs.existsSync(path.join(srcDir, "SKILL.md"))) {
     throw new Error(`Expected SKILL.md not found at ${srcDir}`);
   }
-  if (force && fs.existsSync(destDir)) {
+  if (replace && fs.existsSync(destDir)) {
     fs.rmSync(destDir, { recursive: true, force: true });
   }
   copyFilteredDir(srcDir, destDir, spec.ignoreFiles);
@@ -124,9 +154,9 @@ async function downloadTarball(repo, ref, destArchive) {
   fs.writeFileSync(destArchive, buf);
 }
 
-function installGroupViaGitSparse(repo, ref, specs, targetRoot, tmpDir, force) {
+// Fetch a repo@ref into tmpDir and return the directory that holds its files.
+function fetchViaGitSparse(repo, ref, subpaths, tmpDir) {
   const cloneDir = path.join(tmpDir, "repo");
-  const subpaths = specs.map((s) => s.subpath);
   execFileSync("git", ["init", cloneDir], { stdio: "pipe" });
   execFileSync(
     "git",
@@ -136,49 +166,32 @@ function installGroupViaGitSparse(repo, ref, specs, targetRoot, tmpDir, force) {
   execFileSync("git", ["-C", cloneDir, "sparse-checkout", "init", "--cone"], {
     stdio: "pipe",
   });
-  execFileSync(
-    "git",
-    ["-C", cloneDir, "sparse-checkout", "set", ...subpaths],
-    { stdio: "pipe" },
-  );
-  execFileSync(
-    "git",
-    ["-C", cloneDir, "fetch", "--depth", "1", "origin", ref],
-    { stdio: "pipe" },
-  );
+  execFileSync("git", ["-C", cloneDir, "sparse-checkout", "set", ...subpaths], {
+    stdio: "pipe",
+  });
+  execFileSync("git", ["-C", cloneDir, "fetch", "--depth", "1", "origin", ref], {
+    stdio: "pipe",
+  });
   execFileSync("git", ["-C", cloneDir, "checkout", "FETCH_HEAD"], {
     stdio: "pipe",
   });
-
-  for (const spec of specs) {
-    const destDir = path.join(targetRoot, ".agents/skills", spec.name);
-    placeSkill(path.join(cloneDir, spec.subpath), destDir, spec, force);
-  }
+  return cloneDir;
 }
 
-async function installRemoteGroup(repo, ref, specs, targetRoot, force) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "install-skills-"));
+async function fetchRemoteRepo(repo, ref, subpaths, tmpDir) {
   try {
     const archivePath = path.join(tmpDir, "repo.tar.gz");
-    try {
-      await downloadTarball(repo, ref, archivePath);
-      const extractDir = path.join(tmpDir, "extracted");
-      fs.mkdirSync(extractDir, { recursive: true });
-      execFileSync("tar", ["-xzf", archivePath, "-C", extractDir], {
-        stdio: "pipe",
-      });
-      const topDirs = fs.readdirSync(extractDir);
-      if (topDirs.length === 0) throw new Error("Empty tarball extracted");
-      for (const spec of specs) {
-        const destDir = path.join(targetRoot, ".agents/skills", spec.name);
-        const sourceDir = path.join(extractDir, topDirs[0], spec.subpath);
-        placeSkill(sourceDir, destDir, spec, force);
-      }
-    } catch {
-      installGroupViaGitSparse(repo, ref, specs, targetRoot, tmpDir, force);
-    }
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    await downloadTarball(repo, ref, archivePath);
+    const extractDir = path.join(tmpDir, "extracted");
+    fs.mkdirSync(extractDir, { recursive: true });
+    execFileSync("tar", ["-xzf", archivePath, "-C", extractDir], {
+      stdio: "pipe",
+    });
+    const topDirs = fs.readdirSync(extractDir);
+    if (topDirs.length === 0) throw new Error("Empty tarball extracted");
+    return path.join(extractDir, topDirs[0]);
+  } catch {
+    return fetchViaGitSparse(repo, ref, subpaths, tmpDir);
   }
 }
 
@@ -207,33 +220,50 @@ function ensureGitignoreEntries(targetRoot, skillNames) {
 async function installSkills(
   skillNames,
   targetRoot,
-  { addGitignore = false, force = false, remoteOnly = false } = {},
+  {
+    addGitignore = false,
+    force = false,
+    update = true,
+    remoteOnly = false,
+  } = {},
 ) {
   const resolvedRoot = path.resolve(targetRoot || ".");
   const localMonorepoRoot = remoteOnly ? null : resolveLocalTemplateSkillsRoot();
-  const pendingByGroup = new Map();
-  const results = [];
-
-  for (const name of skillNames) {
+  const specs = skillNames.map((name) => {
     const spec = SKILL_REGISTRY[name];
     if (!spec) {
       throw new Error(`Unknown skill "${name}".`);
     }
-    const destDir = path.join(resolvedRoot, ".agents/skills", spec.name);
-    if (!force && fs.existsSync(path.join(destDir, "SKILL.md"))) {
-      results.push({ name: spec.name, destDir, status: "exists" });
+    return spec;
+  });
+
+  const destOf = (spec) => path.join(resolvedRoot, ".agents/skills", spec.name);
+  const isInstalled = (spec) => fs.existsSync(path.join(destOf(spec), "SKILL.md"));
+  const results = [];
+  const toProcess = [];
+
+  for (const spec of specs) {
+    if (isInstalled(spec) && !force && !update) {
+      results.push({ name: spec.name, destDir: destOf(spec), status: "exists" });
+    } else {
+      toProcess.push(spec);
+    }
+  }
+
+  // Resolve a source directory for every skill: the local template-skills
+  // checkout when this script runs from one, otherwise a single download per repo@ref.
+  const sourceDirs = new Map();
+  const sourceLabels = new Map();
+  const pendingByGroup = new Map();
+  for (const spec of toProcess) {
+    const localSource = localMonorepoRoot
+      ? path.join(localMonorepoRoot, spec.subpath)
+      : null;
+    if (localSource && fs.existsSync(path.join(localSource, "SKILL.md"))) {
+      sourceDirs.set(spec.name, localSource);
+      sourceLabels.set(spec.name, "local");
       continue;
     }
-
-    if (localMonorepoRoot) {
-      const localSource = path.join(localMonorepoRoot, spec.subpath);
-      if (fs.existsSync(path.join(localSource, "SKILL.md"))) {
-        placeSkill(localSource, destDir, spec, force);
-        results.push({ name: spec.name, destDir, status: "installed-local" });
-        continue;
-      }
-    }
-
     const groupKey = `${spec.repo}@${spec.ref}`;
     if (!pendingByGroup.has(groupKey)) {
       pendingByGroup.set(groupKey, { repo: spec.repo, ref: spec.ref, specs: [] });
@@ -241,20 +271,69 @@ async function installSkills(
     pendingByGroup.get(groupKey).specs.push(spec);
   }
 
-  for (const group of pendingByGroup.values()) {
-    await installRemoteGroup(
-      group.repo,
-      group.ref,
-      group.specs,
-      resolvedRoot,
-      force,
-    );
-    for (const spec of group.specs) {
-      results.push({
-        name: spec.name,
-        destDir: path.join(resolvedRoot, ".agents/skills", spec.name),
-        status: `installed-remote:${spec.ref.slice(0, 7)}`,
-      });
+  const tmpDirs = [];
+  const fetchErrors = new Map();
+  try {
+    for (const group of pendingByGroup.values()) {
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "install-skills-"));
+      tmpDirs.push(tmpDir);
+      try {
+        const repoDir = await fetchRemoteRepo(
+          group.repo,
+          group.ref,
+          group.specs.map((spec) => spec.subpath),
+          tmpDir,
+        );
+        for (const spec of group.specs) {
+          sourceDirs.set(spec.name, path.join(repoDir, spec.subpath));
+          sourceLabels.set(spec.name, `remote:${spec.ref.slice(0, 7)}`);
+        }
+      } catch (err) {
+        for (const spec of group.specs) fetchErrors.set(spec.name, err);
+      }
+    }
+
+    for (const spec of toProcess) {
+      const destDir = destOf(spec);
+      const installed = isInstalled(spec);
+      const sourceDir = sourceDirs.get(spec.name);
+
+      if (!sourceDir) {
+        const err = fetchErrors.get(spec.name);
+        if (installed) {
+          // Keep the existing copy when the latest version cannot be fetched.
+          results.push({
+            name: spec.name,
+            destDir,
+            status: `exists (update check failed: ${err?.message || "no source"})`,
+          });
+          continue;
+        }
+        throw err || new Error(`No source found for "${spec.name}".`);
+      }
+
+      const label = sourceLabels.get(spec.name);
+      if (!installed) {
+        placeSkill(sourceDir, destDir, spec, true);
+        results.push({ name: spec.name, destDir, status: `installed-${label}` });
+      } else if (
+        !force &&
+        hashSkillDir(sourceDir, spec.ignoreFiles) ===
+          hashSkillDir(destDir, spec.ignoreFiles)
+      ) {
+        results.push({ name: spec.name, destDir, status: "up-to-date" });
+      } else {
+        placeSkill(sourceDir, destDir, spec, true);
+        results.push({
+          name: spec.name,
+          destDir,
+          status: `${force ? "reinstalled" : "updated"}-${label}`,
+        });
+      }
+    }
+  } finally {
+    for (const tmpDir of tmpDirs) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   }
 
@@ -348,6 +427,7 @@ function parseArgs(argv) {
   let onlyArg = null;
   let addGitignore = false;
   let force = false;
+  let update = true;
   let remoteOnly = false;
   let skipMcp = false;
 
@@ -357,6 +437,8 @@ function parseArgs(argv) {
       addGitignore = true;
     } else if (arg === "--force") {
       force = true;
+    } else if (arg === "--no-update") {
+      update = false;
     } else if (arg === "--remote") {
       remoteOnly = true;
     } else if (arg === "--no-mcp") {
@@ -396,6 +478,7 @@ function parseArgs(argv) {
     onlyArg,
     addGitignore,
     force,
+    update,
     remoteOnly,
     skipMcp,
   };
@@ -408,6 +491,7 @@ async function main() {
     onlyArg,
     addGitignore,
     force,
+    update,
     remoteOnly,
     skipMcp,
   } = parseArgs(process.argv.slice(2));
@@ -444,6 +528,7 @@ async function main() {
   const results = await installSkills(requiredSkills, targetRoot, {
     addGitignore,
     force,
+    update,
     remoteOnly,
   });
 

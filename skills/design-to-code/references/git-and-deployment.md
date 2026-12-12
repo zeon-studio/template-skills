@@ -18,7 +18,7 @@ Follow this guide in Phase 9 after local browser QA, Lighthouse ~100 verificatio
 
    ```bash
    node <path-to-design-to-code>/scripts/audit-template.mjs .
-   <pm> build
+   pnpm build
    ```
 
 4. Stage and commit cleanly on `main`:
@@ -62,7 +62,7 @@ Configure **only** the hosting target selected in Phase 1 (or ask if undecided â
 2. Add `.github/workflows/deploy-to-github-pages.yml`:
    - Trigger on `push: branches: [main]` and `workflow_dispatch`.
    - Permissions: `contents: read`, `pages: write`, `id-token: write`.
-   - Setup `pnpm` + Node 20+, `actions/configure-pages@v5`, `<pm> install --frozen-lockfile`, `<pm> run build`, `actions/upload-pages-artifact@v3` (`path: ./dist`), `actions/deploy-pages@v4`.
+   - Setup `pnpm` + Node 20+, `actions/configure-pages@v5`, `pnpm install --frozen-lockfile`, `pnpm build`, `actions/upload-pages-artifact@v3` (`path: ./dist`), `actions/deploy-pages@v4`.
 3. Commit and push to `main`.
 4. Enable GitHub Pages (GitHub Actions source):
    - Either run `gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow` or guide the user to **Repo Settings â†’ Pages â†’ Source: GitHub Actions**.
@@ -71,14 +71,14 @@ Configure **only** the hosting target selected in Phase 1 (or ask if undecided â
 #### For Next.js (Static Export on GitHub Pages)
 
 1. In `next.config.*`, set `output: "export"`, `images: { unoptimized: true }`, and `basePath: "/<repo-name>"` (if hosted at a subpath).
-2. Add `.github/workflows/deploy-to-github-pages.yml` building `<pm> run build` and uploading `./out` to `actions/upload-pages-artifact@v3`.
+2. Add `.github/workflows/deploy-to-github-pages.yml` building `pnpm build` and uploading `./out` to `actions/upload-pages-artifact@v3`.
 3. Push to `main`, enable Pages (`build_type=workflow`), and verify the live URL.
 
 ---
 
 ### Option B: Vercel
 
-1. Ensure `package.json` has clean `build` script (`<pm> build`) and optionally add `vercel.json` (for Astro static asset caching):
+1. Ensure `package.json` has clean `build` script (`pnpm build`) and optionally add `vercel.json` (for Astro static asset caching):
 
    ```json
    {
@@ -97,11 +97,11 @@ Configure **only** the hosting target selected in Phase 1 (or ask if undecided â
    ```
 
    *(Adjust `framework` and `outputDirectory` if deploying Next.js.)*
-2. Check if Vercel CLI is available and authenticated (`npx vercel whoami`).
+2. Check if Vercel CLI is available and authenticated (`pnpm dlx vercel whoami`).
 3. If authenticated, link and deploy production directly from `main`:
 
    ```bash
-   npx vercel --yes --prod
+   pnpm dlx vercel --yes --prod
    ```
 
    *(Or connect the GitHub repo in the Vercel dashboard so every push to `main` auto-deploys.)*
@@ -130,11 +130,11 @@ Configure **only** the hosting target selected in Phase 1 (or ask if undecided â
 2. Add scripts to `package.json`:
 
    ```json
-   "deploy:cf-workers": "<pm> run build && wrangler deploy",
-   "preview:cf-workers": "<pm> run build && wrangler dev"
+   "deploy:cf-workers": "pnpm build && wrangler deploy",
+   "preview:cf-workers": "pnpm build && wrangler dev"
    ```
 
-3. Check auth (`npx wrangler whoami`). If authenticated, run `<pm> run deploy:cf-workers`; otherwise guide the user to run `npx wrangler login` (or connect GitHub repo in Cloudflare Dashboard â†’ Workers & Pages â†’ Production branch `main`).
+3. Check auth (`pnpm dlx wrangler whoami`). If authenticated, run `pnpm deploy:cf-workers`; otherwise guide the user to run `pnpm dlx wrangler login` (or connect GitHub repo in Cloudflare Dashboard â†’ Workers & Pages â†’ Production branch `main`).
 4. Update `src/config/config.json` â†’ `site.base_url` with the deployed `.workers.dev` / `.pages.dev` URL, commit, and push `main`.
 
 ---

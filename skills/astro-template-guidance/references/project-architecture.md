@@ -1,6 +1,10 @@
 # Project Architecture
 
-This skill provides a high-level map of the Astro template ecosystem, built on Astro 6.1+, Tailwind CSS v4, and React Islands.
+This skill provides a high-level map of the Astro template ecosystem, built on Astro, Tailwind CSS v4, and React Islands.
+
+> **Astro version:** a new site always starts on the **latest Astro release** (`pnpm create astro@latest`, or `pnpm add astro@latest`); never pin or assume an older major. In an existing template, read the version in `package.json` and don't upgrade it unless the user asks.
+
+> **Multilingual repo?** (see `detect-mode.md`) The tree below is the single-language layout. Multilingual repos add `src/config/language.json`, `src/config/menu.<lang>.json` (instead of `menu.json`), `src/i18n/<lang>.json`, `src/lib/utils/languageParser.ts`, and `src/layouts/helpers/LanguageSwitcher.tsx`; routes move to `src/pages/[...lang]/` and content to `src/content/<collection>/<contentDir>/`. See `i18n-guidance.md`.
 
 ## High-Level Folder Structure
 
@@ -33,7 +37,7 @@ This template leverages the Astro Content Collections API:
 
 1. **Content Definition**: A user creates `src/content/blog/my-post.md`.
 2. **Validation**: Astro validates the frontmatter against the schema defined in `src/content.config.ts`.
-3. **Routing & Fetching**: `src/pages/blog/[single].astro` uses `getCollection('blog')` and `getStaticPaths` to generate the routes dynamically at build time.
+3. **Routing & Fetching**: `src/pages/blog/[single].astro` calls `getSinglePage("blog")` (from `src/lib/contentParser.astro`, which wraps `getCollection` and filters drafts, future posts, and `-index` files) inside `getStaticPaths` to generate the routes at build time.
 4. **Rendering**: The page receives the data, wraps it in `Base.astro`, and renders the HTML. Interactive React components are injected as isolated "Islands" using `client:*` directives.
 
 ## What to Edit vs. What to NEVER Touch
@@ -53,9 +57,9 @@ This template leverages the Astro Content Collections API:
 
 ## Build Pipeline Architecture
 
-When `<pm> dev` or `<pm> build` runs (see `references/script-usage.md` for package manager detection), `package.json` scripts typically orchestrate:
+When `pnpm dev` or `pnpm build` runs (see `references/script-usage.md`), `package.json` scripts typically orchestrate:
 
 1. `node scripts/themeGenerator.js` -> Compiles `theme.json` to `generated-theme.css`.
-2. `node scripts/jsonGenerator.js` -> Often generates a search index (`search.json`) from markdown files.
+2. `node scripts/jsonGenerator.js` -> Generates `.json/posts.json` and `.json/search.json` from the blog content.
 3. `astro dev` / `astro build` -> The standard Astro build process.
 4. `node scripts/llmsGenerator.js` -> (Post-build) generates `llms.txt` for AI agent consumption based on `config.json` rules.

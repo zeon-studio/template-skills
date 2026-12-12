@@ -2,6 +2,8 @@
 
 This skill explains how to add new pages utilizing the Next.js App Router paradigm combined with this template's custom Markdown architecture.
 
+> **Multilingual repo?** (see `detect-mode.md`) The paths below are the single-language layout. In a multilingual repo, markdown pages go in `src/content/<locale>/pages/` for every locale, code pages go in `src/app/[locale]/<slug>/page.tsx` and must call `setRequestLocale(params.locale)` first, and menu links go in every `src/config/menu.<locale>.json`. Follow the recipes in `i18n-guidance.md` instead of the steps below.
+
 ## How Routing Works
 
 This project uses the Next.js **App Router** (`src/app/`).
@@ -28,7 +30,7 @@ If the page is mainly text and images (like an "About" or "Privacy Policy" page)
    ```
 
 3. **Using Shortcodes**: Before using any shortcodes or custom components in your markdown, you **must** read and review the available shortcodes in the `src/layouts/shortcodes` directory to avoid MDX errors.
-4. **How it renders**: The file `src/app/[regular]/page.tsx` acts as a catch-all route. It automatically detects the slug (e.g., `/my-new-page`), looks for it in `src/content/`, parses it using `next-mdx-remote` or `marked`, and renders it using a default page layout.
+4. **How it renders**: `src/app/[regular]/page.tsx` builds one route per file in `src/content/pages/` (`getSinglePage("pages")` in `generateStaticParams`), matches the slug (e.g., `/my-new-page`), and renders the body with `MDXContent` (`next-mdx-remote`) under a `PageHeader`.
 
 ### Method 2: Adding a Code-Driven Page (App Router)
 

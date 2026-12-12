@@ -8,7 +8,7 @@ Every generated template must ship ready for non-technical editors (via **Sitepi
 
 Sitepins is a git-based headless CMS that reads content straight from `src/content/` and config from `src/config/`.
 
-> Use the installed `.agents/skills/sitepins-cms-setup/SKILL.md` (installed automatically via `setup-project-skills.mjs`; fallback `npx skills add zeon-studio/template-skills --skill sitepins-cms-setup`).
+> Use the installed `.agents/skills/sitepins-cms-setup/SKILL.md` (installed automatically via `setup-project-skills.mjs`; fallback `pnpm dlx skills add zeon-studio/template-skills --skill sitepins-cms-setup`).
 
 ### Required Files
 
@@ -106,11 +106,12 @@ In Antigravity, Claude Code, Codex, and Cursor (`skills.sh` standard), any skill
 - Choose a short, memorable kebab-case name tied to the template, e.g. **`<project-slug>-guide`** (such as `lumina-guide` or `acme-template`).
 - Avoid long generic names like `custom-nextjs-website-architecture-instructions-v1`.
 - Write `SKILL.md` with clear YAML frontmatter (`name` + trigger-rich `description` under 1024 chars, no `<` or `>`) and document:
-  1. Stack & commands (`<pm> dev`, `<pm> build`, `<pm> check`, deploy command).
-  2. Exact `src/content/` collections, singletons, and frontmatter fields (derived from actual repo files).
-  3. Exact `src/config/theme.json` tokens (reminder: never add extra color/font variables or hardcode hex values).
-  4. Exact `src/layouts/` components, partials, and shortcodes.
-  5. Responsive breakpoints (`375`, `768`, `1280`, `1920`), PageSpeed rules, `.sitepins/` sync rules, and **`main`-branch Git workflow**.
+  1. Stack & commands (`pnpm dev`, `pnpm build`, `pnpm check`, deploy command) and the language mode (single-language, or multilingual with its language list).
+  - **Don't copy framework rules into it.** For structure, content paths, routing, menus, and i18n, link to `.agents/skills/<framework>-template-guidance/` (and its `references/detect-mode.md` / `references/i18n-guidance.md`) instead of restating them; document only what is specific to this template.
+  1. Exact `src/content/` collections, singletons, and frontmatter fields (derived from actual repo files).
+  2. Exact `src/config/theme.json` tokens (reminder: never add extra color/font variables or hardcode hex values).
+  3. Exact `src/layouts/` components, partials, and shortcodes.
+  4. Responsive breakpoints (`375`, `768`, `1280`, `1920`), PageSpeed rules, `.sitepins/` sync rules, and **`main`-branch Git workflow**.
 - Validate the new skill with `skill-creator`'s validator:
 
 ```bash
@@ -133,6 +134,8 @@ Create `AGENTS.md` at the root of the generated template repository (and optiona
 # Project Rules & Architecture
 
 - **Content First:** All editable text, pages, sections, and media metadata MUST live in `src/content/` (never hardcode copy in components or `src/data/`).
+- **Language Mode:** This project is <single-language | multilingual: en, fr, ...>. Follow `.agents/skills/<framework>-template-guidance/references/detect-mode.md` (and `references/i18n-guidance.md` when multilingual); never switch modes unless asked.
+- **Package Manager:** pnpm only (`pnpm install`, `pnpm <script>`, `pnpm dlx`); never npm/npx.
 - **Minimal Theme Tokens:** Edit colors and fonts ONLY in `src/config/theme.json` (max 2 fonts, lean semantic palette). Never edit `src/styles/generated-theme.css` manually.
 - **Template Skill Priority (Slash Command):** Follow [`.agents/skills/<project-slug>-guide/SKILL.md`](./.agents/skills/<project-slug>-guide/SKILL.md) (`/<project-slug>-guide`) and `.agents/skills/<framework>-template-guidance/SKILL.md` **FIRST** — ALWAYS prioritize our template guides on top of generic framework docs or MCPs.
 - **Framework MCP Lookup:** Use the framework MCP in `.mcp.json` (`Astro docs` for Astro, `next-devtools` for Next.js) only for secondary API lookup or runtime debugging; never let it override `src/content/`, `src/config/theme.json`, or template architecture.

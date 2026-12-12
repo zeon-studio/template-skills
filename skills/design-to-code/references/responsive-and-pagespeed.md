@@ -25,8 +25,8 @@ Every page and section MUST adapt cleanly across all four screen classes:
 
 Start the production preview (or dev server):
 
-- Astro: `<pm> build && <pm> preview` (typically `http://localhost:4321`)
-- Next.js: `<pm> build && <pm> start` (or `npx serve out` for static export, typically `http://localhost:3000`)
+- Astro: `pnpm build && pnpm preview` (typically `http://localhost:4321`)
+- Next.js: `pnpm build && pnpm start` (or `pnpm dlx serve out` for static export, typically `http://localhost:3000`)
 
 Run these checks at **`375×812`**, **`768×1024`**, **`1280×800`**, and **`1920×1080`**:
 
@@ -100,10 +100,10 @@ Serve the production build and run Lighthouse in headless Chrome:
 
 ```bash
 # Mobile audit (default preset)
-npx -y lighthouse http://localhost:4321 --output=json --output=html --output-path=./.lighthouse-mobile --chrome-flags="--headless=new --no-sandbox" --quiet
+pnpm dlx lighthouse http://localhost:4321 --output=json --output=html --output-path=./.lighthouse-mobile --chrome-flags="--headless=new --no-sandbox" --quiet
 
 # Desktop audit
-npx -y lighthouse http://localhost:4321 --preset=desktop --output=json --output=html --output-path=./.lighthouse-desktop --chrome-flags="--headless=new --no-sandbox" --quiet
+pnpm dlx lighthouse http://localhost:4321 --preset=desktop --output=json --output=html --output-path=./.lighthouse-desktop --chrome-flags="--headless=new --no-sandbox" --quiet
 ```
 
 Extract scores directly from `.lighthouse-*.report.json` (`categories.performance.score * 100`, etc.). Fix any failing audit, rebuild, re-run, and **delete temporary `.lighthouse-*` report files before committing** to Git.
