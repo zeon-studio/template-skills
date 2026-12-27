@@ -35,6 +35,12 @@ const GENERIC_SKILLS = new Set([
   "nextjs-template-guidance",
   "sitepins-cms-setup",
   "design-to-code",
+  // shipped with the Nextplate and Authplate repositories
+  "next-best-practices",
+  "template-guidance",
+  "better-auth",
+  "shadcn",
+  "taste-skill",
 ]);
 
 function readJson(filePath, errors) {
@@ -61,6 +67,22 @@ function listFilesRecursive(dir, exts) {
 }
 
 // Single-language (main branch) vs multilingual (multilingual branch) structure.
+// Next.js web apps (Authplate) keep colors in src/styles/theme.css instead of theme.json.
+// Mirrors the project type signals in nextjs-template-guidance references/detect-mode.md.
+function detectWebApp(root, isNext) {
+  if (!isNext) return false;
+  try {
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(root, "package.json"), "utf8"),
+    );
+    return Boolean(
+      { ...pkg.dependencies, ...pkg.devDependencies }["better-auth"],
+    );
+  } catch {
+    return false; // package.json problems are reported by validatePackages.
+  }
+}
+
 // The framework guidance skill's references/detect-mode.md is the source of truth;
 // this only mirrors its signals so the audit checks the right files.
 function detectLanguageMode(root, isAstro, isNext) {
@@ -174,10 +196,69 @@ function validateLanguageFiles(root, isAstro, isNext, mode, errors, warnings) {
   }
 }
 
-function validateConfigsAndTheme(root, mode, errors, warnings) {
-  const configFiles = mode.multilingual
-    ? ["config.json", "social.json", "theme.json"]
-    : ["config.json", "menu.json", "social.json", "theme.json"];
+function validateWebAppTheme(root, errors) {
+  const themePath = path.join(root, "src/styles/theme.css");
+  if (!fs.existsSync(themePath)) {
+    errors.push("Missing src/styles/theme.css (web app color tokens).");
+    return;
+  }
+  const css = fs.readFileSync(themePath, "utf8");
+  for (const token of ["--body-color", "--primary-color"]) {
+    if (!css.includes(`${token}:`)) {
+      errors.push(`src/styles/theme.css does not define ${token}.`);
+    }
+  }
+}
+
+function validateLlms(root, isAstro, isWebApp, errors, warnings) {
+  const ext = isAstro ? "js" : "mjs";
+  const candidates = [`scripts/llmsGenerator.${ext}`, "scripts/llmsGenerator.mjs"];
+  if (!candidates.some((rel) => fs.existsSync(path.join(root, rel)))) {
+    warnings.push(
+      `Missing scripts/llmsGenerator.${ext}; llms.txt and per-page .md files are not generated (see the framework skill's llms-txt.md).`,
+    );
+    return;
+  }
+
+  try {
+    const { scripts = {} } = JSON.parse(
+      fs.readFileSync(path.join(root, "package.json"), "utf8"),
+    );
+    const buildScripts = `${scripts.build || ""} ${scripts.postbuild || ""}`;
+    if (!/llmsGenerator|generate-llms/.test(buildScripts)) {
+      warnings.push(
+        "scripts/llmsGenerator exists but neither build nor postbuild runs it.",
+      );
+    }
+  } catch {
+    // package.json problems are reported by validatePackages.
+  }
+
+  if (isWebApp) {
+    let exclude = [];
+    try {
+      const config = JSON.parse(
+        fs.readFileSync(path.join(root, "src/config/config.json"), "utf8"),
+      );
+      exclude = config.llms?.exclude || [];
+    } catch {
+      return; // config.json problems are reported by validateConfigsAndTheme.
+    }
+    if (!exclude.includes("/dashboard")) {
+      errors.push(
+        'config.json llms.exclude is missing "/dashboard"; private pages must not be listed in llms.txt.',
+      );
+    }
+  }
+}
+
+function validateConfigsAndTheme(root, mode, isWebApp, errors, warnings) {
+  let configFiles = ["config.json", "menu.json", "social.json", "theme.json"];
+  if (isWebApp) {
+    configFiles = ["config.json", "menu.json"];
+  } else if (mode.multilingual) {
+    configFiles = ["config.json", "social.json", "theme.json"];
+  }
   for (const cfgFile of configFiles) {
     const full = path.join(root, "src/config", cfgFile);
     if (!fs.existsSync(full)) {
@@ -185,6 +266,11 @@ function validateConfigsAndTheme(root, mode, errors, warnings) {
     } else {
       readJson(full, errors);
     }
+  }
+
+  if (isWebApp) {
+    validateWebAppTheme(root, errors);
+    return;
   }
 
   const themePath = path.join(root, "src/config/theme.json");
@@ -257,7 +343,7 @@ function validateStylesAndHardcodedHex(root, warnings) {
       const matches = content.match(hexClassRe);
       if (matches?.length) {
         warnings.push(
-          `${path.relative(root, file)}: hardcoded hex Tailwind classes (${[...new Set(matches)].join(", ")}); use theme.json tokens instead.`,
+          `${path.relative(root, file)}: hardcoded hex Tailwind classes (${[...new Set(matches)].join(", ")}); use theme tokens instead.`,
         );
       }
     }
@@ -673,6 +759,11 @@ function main() {
     warnings.push("Neither astro.config.* nor next.config.* detected at root.");
   }
 
+  const isWebApp = detectWebApp(target, isNext);
+  if (isNext) {
+    console.log(`ℹ️  Project type: ${isWebApp ? "web app" : "website"}`);
+  }
+
   let mode = { multilingual: false, languages: [], contentDirs: [] };
   try {
     mode = detectLanguageMode(target, isAstro, isNext);
@@ -689,7 +780,8 @@ function main() {
 
   validatePackages(target, isAstro, isNext, errors, warnings);
   validateContentAndSeo(target, isAstro, isNext, errors, warnings);
-  validateConfigsAndTheme(target, mode, errors, warnings);
+  validateConfigsAndTheme(target, mode, isWebApp, errors, warnings);
+  validateLlms(target, isAstro, isWebApp, errors, warnings);
   validateLanguageFiles(target, isAstro, isNext, mode, errors, warnings);
   validateStylesAndHardcodedHex(target, warnings);
   validateDocsAndSkills(target, isAstro, isNext, errors, warnings);

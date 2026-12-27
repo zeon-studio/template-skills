@@ -1,8 +1,10 @@
 # Template Architecture Blueprint (Astro & Next.js)
 
-When `design-to-code` runs in a brand-new or existing workspace, **strictly follow this exact template architecture and `.agents/skills/<framework>-template-guidance/SKILL.md` FIRST (on top of any generic `Astro docs` / `next-devtools` MCP guidance)** so every generated Astro or Next.js project shares clean conventions, works reliably with Sitepins CMS, and avoids generic starter drift.
+When `design-to-code` runs in a brand-new or existing workspace, **strictly follow this exact template architecture and the framework skill's `SKILL.md` FIRST (on top of any generic `Astro docs` / `next-devtools` MCP guidance)** so every generated Astro or Next.js project shares clean conventions, works reliably with Sitepins CMS, and avoids generic starter drift.
 
 > **Scope of this file:** only what a from-scratch build needs on top of the framework skill — the project-level files `design-to-code` adds, starter config values, the theme pipeline, and packages. Folder layout, content paths, menus, routing, and the single-language vs multilingual structure are owned by the framework skill (`references/project-architecture.md`, `references/detect-mode.md`, `references/i18n-guidance.md`). The `src/` trees below show the **single-language** starter; for **multiple languages**, build the multilingual structure exactly as the framework skill's `references/i18n-guidance.md` describes instead of adapting these trees by hand.
+>
+> **Next.js web apps (Authplate):** Sections 1–4 don't apply, except `.sitepins/`, `AGENTS.md`, and `public/.well-known/`. Start from the Authplate repository (Section 5) and follow `nextjs-template-guidance` → `references/webapp/`.
 
 ---
 
@@ -30,7 +32,7 @@ When `design-to-code` runs in a brand-new or existing workspace, **strictly foll
 ├── scripts/
 │   ├── themeGenerator.js             # Compiles src/config/theme.json -> src/styles/generated-theme.css
 │   ├── jsonGenerator.js              # Optional search index (.json/search.json)
-│   └── llmsGenerator.js              # Optional post-build llms.txt / llms-full.txt
+│   └── llmsGenerator.js              # Post-build llms.txt, llms-full.txt, and one .md per page
 └── src/
     ├── config/
     │   ├── config.json
@@ -68,12 +70,13 @@ When `design-to-code` runs in a brand-new or existing workspace, **strictly foll
         └── safe.css                  # checkbox nav-toggle & third-party style overrides
 ```
 
-### Next.js App Router Layout
+### Next.js App Router Layout (websites, from Nextplate)
 
 Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`components/`, `partials/`, `shortcodes/`, `helpers/`), `src/styles/`, `public/.well-known/sitepins.json`, and `scripts/*.mjs` layout, with:
 
 - `.mcp.json` — `{ "mcpServers": { "next-devtools": { "command": "pnpm", "args": ["dlx", "next-devtools-mcp@latest"] } } }` (and `.agents/skills/nextjs-template-guidance/`).
-- `next.config.mjs` (or `.ts`) — set `output: "export"` + `images: { unoptimized: true }` if targeting GitHub Pages or static Cloudflare hosting.
+- `scripts/llmsRoutes.mjs` — page matching shared by `llmsGenerator.mjs` and `next.config.mjs`.
+- `next.config.mjs` (or `.ts`) — set `output: "export"` + `images: { unoptimized: true }` if targeting GitHub Pages or static Cloudflare hosting. A static export needs changes to the `llms.txt` setup; see "Static export" in `nextjs-template-guidance` → `references/llms-txt.md`.
 - `src/app/` — App Router routes (`layout.tsx`, `page.tsx`, `[regular]/page.tsx`, `not-found.tsx`, `blog/page.tsx`, `blog/[single]/page.tsx`, etc.; multilingual projects nest them under `src/app/[locale]/` per the framework skill). **Never** create a root `pages/` directory.
 - `src/lib/contentParser.ts` — `getListPage` and `getSinglePage` using `gray-matter`, skipping `_`-prefixed index files and `draft: true` in production. Next.js content uses `_index.md` (not `-index.md`) for singletons and section indexes.
 - `src/layouts/partials/SeoMeta.tsx` (or Next.js `generateMetadata` / `export const metadata` — pick ONE strategy consistently so `<title>` and `<meta>` tags never duplicate).
@@ -142,13 +145,15 @@ Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`component
   },
   "llms": {
     "generate_llms_txt": true,
-    "generate_llms_full_txt": false,
-    "generate_individual_md": false,
+    "generate_llms_full_txt": true,
+    "generate_individual_md": true,
     "include": [],
     "exclude": []
   }
 }
 ```
+
+Add pagination, thank-you, and private pages to `llms.exclude`. The pattern rules differ between Astro and Next.js; see the framework skill's `references/llms-txt.md`.
 
 ### Menus
 
@@ -224,12 +229,34 @@ pnpm --version
 
 Set `"packageManager": "pnpm@<exact-installed-version>"` from the live output (or omit `"packageManager"` if unsure; optionally check latest CLI via `pnpm view pnpm version`). Use pnpm for everything — never `npm`, `npx`, `yarn`, or `bun`.
 
-### Install Latest Packages via CLI (Never Hand-Type Versions)
+### Next.js: Start From the Template Repository
+
+| Building | Repository | Branch |
+| --- | --- | --- |
+| Website, one language | `zeon-studio/nextplate` | `main` |
+| Website, multiple languages | `zeon-studio/nextplate` | `multilingual` |
+| Web app with accounts | `zeon-studio/authplate` | `main` |
+
+1. Clone it into an empty folder and remove its Git history:
+
+   ```bash
+   git clone --depth 1 --branch main https://github.com/zeon-studio/nextplate.git <project-slug>
+   rm -rf <project-slug>/.git
+   ```
+
+   If the current workspace must be the project root, clone into a temporary subfolder and move the files up, including the hidden ones. Never overwrite the designer's existing files; if names clash, ask first.
+2. In `package.json`, set `name`, `version`, `description`, and `author` for the new project. Keep the template's `LICENSE` file.
+3. Run `pnpm install`, then the setup script from Phase 4 step 3.
+4. Replace the sample content with the design: site name, URL, logo, and announcement in `src/config/`, sample posts and authors in `src/content/`, sample images, and pages that the design doesn't have. Remove their menu entries too. Rewrite `README.md` and `AGENTS.md` for the new project. In a web app, delete `.agents/skills/template-guidance/`; `nextjs-template-guidance` replaces it.
+5. **Web app only:** the login emails in `src/app/actions/sender/index.ts` say "Authplate"; use the project's name. Continue with "First-time setup" in `nextjs-template-guidance` → `references/webapp/script-usage.md`. The designer enters the values in `.env`.
+
+The template's lockfile holds versions that work together. Update with `pnpm outdated` and `pnpm update`, and test after major upgrades. In a web app, keep `better-auth` and the `@prisma/*` packages in the ranges the template sets.
+
+### Astro: Install Latest Packages via CLI (Never Hand-Type Versions)
 
 Option A — Scaffold with the official starter first, then install template utilities:
 
 - Astro: `pnpm create astro@latest . -- --template minimal --typescript strict --no-git --yes` (or into a temp subdir if directory is non-empty and move files)
-- Next.js: `pnpm create next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --use-pnpm --yes`
 
 Option B — Initialize cleanly (`pnpm init`) and run package-manager `add` commands **without version numbers** (or `@latest`) so the registry resolves current major releases:
 
@@ -243,11 +270,14 @@ pnpm add astro sharp @astrojs/mdx @astrojs/sitemap @astrojs/react react react-do
 
 # Dev & Tailwind / build tooling
 pnpm add -D tailwindcss @tailwindcss/vite @tailwindcss/forms @tailwindcss/typography @astrojs/check typescript prettier prettier-plugin-astro prettier-plugin-tailwindcss concurrently
+
+# llms.txt and .md generation (scripts/llmsGenerator.js)
+pnpm add -D glob node-html-parser turndown
 ```
 
 *(Note: Keep build, CSS, and formatting packages — such as `tailwindcss`, `@tailwindcss/vite`, `@tailwindcss/forms`, `@tailwindcss/typography`, `concurrently`, `@astrojs/check`, `eslint`, and `prettier` — in `devDependencies`, not `dependencies`.)*
 
-**Next.js runtime + devDependencies:**
+**Next.js runtime + devDependencies** (only when an existing project lacks them; Nextplate already includes them):
 
 ```bash
 # Runtime dependencies
@@ -258,18 +288,22 @@ pnpm add next react react-dom sharp gray-matter next-mdx-remote
 
 # Dev & Tailwind / build tooling
 pnpm add -D tailwindcss @tailwindcss/postcss @tailwindcss/forms @tailwindcss/typography typescript @types/node @types/react @types/react-dom eslint eslint-config-next prettier prettier-plugin-tailwindcss concurrently
+
+# llms.txt and .md generation (scripts/llmsGenerator.mjs)
+pnpm add -D node-html-parser turndown
 ```
 
 ### Standard `package.json` Scripts
 
-Ensure `package.json` includes full DX & CI scripts matching real production templates:
+Ensure `package.json` includes full DX & CI scripts matching real production templates (add `node scripts/jsonGenerator.{js,mjs}` to `dev` and `build` when the site has search):
 
 - **Astro:**
 
   ```json
   "scripts": {
     "dev": "concurrently \"node scripts/themeGenerator.js --watch\" \"astro dev\"",
-    "build": "node scripts/themeGenerator.js && astro check && astro build",
+    "build": "node scripts/themeGenerator.js && astro check && astro build && node scripts/llmsGenerator.js",
+    "generate-llms": "node scripts/llmsGenerator.js",
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier -w ./src"
@@ -282,6 +316,8 @@ Ensure `package.json` includes full DX & CI scripts matching real production tem
   "scripts": {
     "dev": "concurrently \"node scripts/themeGenerator.mjs --watch\" \"next dev\"",
     "build": "node scripts/themeGenerator.mjs && next build",
+    "postbuild": "node scripts/llmsGenerator.mjs",
+    "generate-llms": "node scripts/llmsGenerator.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -299,4 +335,4 @@ pnpm outdated
 pnpm dlx npm-check-updates
 ```
 
-If any installed package or `packageManager` field lags behind current majors, update via `pnpm update --latest` (or `pnpm dlx npm-check-updates -u && pnpm install`) and re-run `pnpm build`.
+If any installed package or `packageManager` field lags behind current majors in an Astro or Nextplate project, update via `pnpm update --latest` (or `pnpm dlx npm-check-updates -u && pnpm install`) and re-run `pnpm build`.

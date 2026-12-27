@@ -12,7 +12,7 @@ We offer framework-specific skills so your AI agent gets exactly the context it 
 
 ### `nextjs-template-guidance`
 
-The unified handbook for **Next.js** based Themefisher templates. Detects single-language (`main`) vs multilingual (`next-intl`, `src/app/[locale]/`) projects and follows the matching structure.
+The unified handbook for **Next.js** templates. It first detects, or asks, whether the project is a **website** ([Nextplate](https://github.com/zeon-studio/nextplate) and Themefisher themes) or a **web app** ([Authplate](https://github.com/zeon-studio/authplate): Better Auth, Prisma, dashboard, shadcn/ui) and uses the matching references. For websites it also detects single-language (`main`) vs multilingual (`next-intl`, `src/app/[locale]/`) projects.
 
 ### `astro-template-guidance`
 
@@ -32,11 +32,11 @@ Configures a repository for the **Sitepins** git-based headless CMS. It inspects
 
 ### `design-to-code`
 
-Master workflow for **designers** converting Figma designs, mockups, or reference sites into production-ready **Astro** or **Next.js** templates. Covers initial intake, global MCP setup & verification, content-folder-first architecture (`src/content/`), minimal `theme.json` tokens, 4-tier responsive browser QA, Lighthouse/PageSpeed 100 optimization, Sitepins CMS configuration, `AGENTS.md` + template-specific skill & slash command generation, and Git (`main` branch) + live deployment (GitHub Pages, Vercel, or Cloudflare).
+Master workflow for **designers** converting Figma designs, mockups, or reference sites into production-ready **Astro** or **Next.js** templates. For Next.js it asks whether you are building a website or a web app, and starts from Nextplate or Authplate. Covers initial intake, global MCP setup & verification, content-folder-first architecture (`src/content/`), minimal `theme.json` tokens, 4-tier responsive browser QA, Lighthouse/PageSpeed 100 optimization, Sitepins CMS configuration, `AGENTS.md` + template-specific skill & slash command generation, and Git (`main` branch) + live deployment (GitHub Pages, Vercel, or Cloudflare).
 
 ---
 
-Both skills provide the agent with a deep understanding of the template's:
+The guidance skills provide the agent with a deep understanding of the template's:
 
 - **Routing:** Adding new pages, routes, or sections.
 - **Components:** Using, modifying, or understanding built-in UI components.
@@ -45,12 +45,14 @@ Both skills provide the agent with a deep understanding of the template's:
 - **Architecture:** Understanding the high-level codebase structure and data flow.
 - **Scripts:** Running custom project scripts (dev, build, generators).
 - **Styling:** Customizing Tailwind CSS, dark mode, and the overarching theme engine.
+- **AI-readable files:** Generating `llms.txt`, `llms-full.txt`, and a `.md` version of each page.
+- **Accounts and data (Next.js web apps):** Sign-in, route protection, database, and Server Actions.
 
 ## Installation
 
 Install the appropriate skill directly to your preferred AI agent using the open agent skills ecosystem ([skills.sh](https://skills.sh)).
 
-**For a Next.js Template:**
+**For a Next.js Template (Website or Web App):**
 
 ```bash
 npx skills add zeon-studio/template-skills --skill nextjs-template-guidance
@@ -100,6 +102,8 @@ You can try prompts like:
 - _"Can you help me configure the top navigation menu?"_
 - _"Explain how to customize the primary theme colors."_
 - _"Create a new about page based on the template's conventions."_
+- _"Add llms.txt and a Markdown version of every page."_
+- _"Add a Reports page to the dashboard that only signed-in users can see."_
 
 ## How It Works
 

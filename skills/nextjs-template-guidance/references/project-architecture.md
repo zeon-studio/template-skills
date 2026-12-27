@@ -59,4 +59,4 @@ When `pnpm dev` or `pnpm build` runs (see `references/script-usage.md`), `packag
 1. `node scripts/themeGenerator.mjs` -> Compiles `theme.json` to `generated-theme.css`.
 2. `node scripts/jsonGenerator.mjs` -> Often generates a search index (`search.json`) from markdown files.
 3. `next dev` / `next build` -> The standard Next.js process.
-4. `node scripts/llmsGenerator.mjs` -> (Post-build) generates `llms.txt` for AI agent consumption based on `config.json` rules.
+4. `node scripts/llmsGenerator.mjs` -> (Post-build) generates `llms.txt`, `llms-full.txt`, and one `.md` file per page in `public/` for AI agents, based on `config.json` → `llms`.

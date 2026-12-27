@@ -23,7 +23,7 @@ This is the master configuration file for the site.
 - **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light), and `pagination` limits.
 - **`params`**: Contains global parameters like `contact_form_action` and `copyright` text.
 - **`metadata`**: Global SEO defaults (`meta_author`, `meta_image`, `meta_description`).
-- **`llms`**: Configuration for generating LLM-friendly text files (e.g., `llms.txt`).
+- **`llms`**: Controls the files generated for AI agents (`generate_llms_txt`, `generate_llms_full_txt`, `generate_individual_md`) and which pages they cover (`include`, `exclude`). See `references/llms-txt.md` for the pattern rules.
 
 ### `src/config/menu.json`
 

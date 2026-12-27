@@ -4,7 +4,7 @@
   "groupings": [
     {
       "title": "Next.js",
-      "description": "Skills for Next.js based Themefisher templates.",
+      "description": "Skills for Next.js templates: websites (Nextplate, Themefisher themes) and web apps with user accounts (Authplate).",
       "skills": ["nextjs-template-guidance"]
     },
     {
@@ -29,7 +29,7 @@
     },
     {
       "title": "Design to Code",
-      "description": "End-to-end designer workflow (/design-to-code) for converting Figma or visual designs into Astro or Next.js templates.",
+      "description": "End-to-end designer workflow (/design-to-code) for converting Figma or visual designs into Astro or Next.js websites and Next.js web apps.",
       "skills": ["design-to-code"]
     }
   ]

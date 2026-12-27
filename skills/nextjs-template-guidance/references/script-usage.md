@@ -33,7 +33,7 @@ Compiles the application for production.
 
 Runs automatically after `pnpm build` when defined in `package.json`.
 
-- **What it does**: Often runs `next-sitemap` for XML sitemaps and `node scripts/llmsGenerator.mjs` to generate `llms.txt` / `llms-full.txt`.
+- **What it does**: Often runs `next-sitemap` for XML sitemaps and `node scripts/llmsGenerator.mjs` to generate `llms.txt`, `llms-full.txt`, and one `.md` file per page. `pnpm generate-llms` runs only the generator, on an existing build. See `references/llms-txt.md`.
 
 ### `pnpm remove-darkmode`
 
@@ -43,9 +43,10 @@ Optional utility script in templates that include it: runs `scripts/removeDarkmo
 
 - **`themeGenerator.mjs`**: Reads `src/config/theme.json` and emits CSS variables into `src/styles/generated-theme.css`.
 - **`jsonGenerator.mjs`**: Scans searchable markdown folders (`config.json` → `settings.searchable_folders`) and builds `search.json` for `<SearchModal />`. In multilingual repos it loops every locale in `config.json` → `internationalization.locales`, reads `src/content/<locale>/<folder>/`, and tags each entry with `locale`.
-- **`llmsGenerator.mjs`**: Generates `llms.txt` / `llms-full.txt` based on `config.json` → `llms`.
+- **`llmsGenerator.mjs`**: Converts the built pages to `llms.txt`, `llms-full.txt`, and one `.md` file per page in `public/`, based on `config.json` → `llms`. See `references/llms-txt.md`.
+- **`llmsRoutes.mjs`**: Decides which pages are listed. Shared by the generator and `next.config.mjs`.
 
 ## Common Mistakes / What NOT to do
 
 - **DO NOT** run bare `npx next dev` or `next build` when `package.json` wraps generator scripts — doing so skips `themeGenerator.mjs` and `jsonGenerator.mjs`, leaving CSS tokens stale and search broken.
-- **DO NOT** manually edit generated outputs (`search.json`, `generated-theme.css`, `llms.txt`); they are overwritten on the next run. Edit the source config or content files instead.
+- **DO NOT** manually edit generated outputs (`search.json`, `generated-theme.css`, `llms.txt`, `llms-full.txt`, per-page `.md`); they are overwritten on the next run. Edit the source config or content files instead.

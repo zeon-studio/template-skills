@@ -6,7 +6,7 @@ Follow this guide in Phase 9 after local browser QA, Lighthouse ~100 verificatio
 
 ## 1. Git & GitHub Setup (Always Work on `main`)
 
-1. Ensure `.gitignore` excludes `node_modules/`, `.astro/`, `.next/`, `dist/`, `.output/`, `out/`, `.json/`, `.env*`, `.DS_Store`, and any temporary `.lighthouse-*` files.
+1. Ensure `.gitignore` excludes `node_modules/`, `.astro/`, `.next/`, `dist/`, `.output/`, `out/`, `.json/`, `.env*`, `.DS_Store`, the generated `llms` files (`/public/llms.txt`, `/public/llms-full.txt`, `/public/**/*.md` in Next.js projects), and any temporary `.lighthouse-*` files.
 2. Initialize Git directly on `main` (or rename branch to `main`):
 
    ```bash
@@ -51,6 +51,8 @@ Follow this guide in Phase 9 after local browser QA, Lighthouse ~100 verificatio
 ---
 
 ## 2. Live Deployment (Based on User Preference)
+
+**Web apps (Authplate):** skip Options A–C and read "Web Apps" below.
 
 Configure **only** the hosting target selected in Phase 1 (or ask if undecided — **Cloudflare Workers Static Assets** and **Vercel** give the fastest zero-config previews; **GitHub Pages** works natively from the GitHub repo).
 
@@ -136,6 +138,19 @@ Configure **only** the hosting target selected in Phase 1 (or ask if undecided �
 
 3. Check auth (`pnpm dlx wrangler whoami`). If authenticated, run `pnpm deploy:cf-workers`; otherwise guide the user to run `pnpm dlx wrangler login` (or connect GitHub repo in Cloudflare Dashboard → Workers & Pages → Production branch `main`).
 4. Update `src/config/config.json` → `site.base_url` with the deployed `.workers.dev` / `.pages.dev` URL, commit, and push `main`.
+
+---
+
+### Web Apps (Authplate)
+
+A web app needs a Node.js server and a PostgreSQL database, so static hosting (GitHub Pages, static Cloudflare) can't run it. Vercel is the simplest choice; the repository also includes a `Dockerfile` and `netlify.toml`. Cloudflare Workers isn't tested with this template.
+
+1. **Database:** the designer creates a production database (for example Neon). Use a separate one from development.
+2. **Settings:** the designer enters every variable from `.env.example` in the host's dashboard (Vercel: Project → Settings → Environment Variables). `BETTER_AUTH_URL` is the live address, and `BETTER_AUTH_SECRET` is a new random value. Never put these in the repository or the chat.
+3. **Tables:** after the designer confirms that it is the right database, run `pnpm db:migrate:prod` with the production `DATABASE_URL`.
+4. **Google and GitHub sign-in:** the designer adds `https://<live-domain>/api/auth/callback/google` and `/github` in those services.
+5. Set `site.base_url` in `src/config/config.json` to the live URL, commit, push, and deploy.
+6. Check the live site: the public pages load, `/dashboard/subscriptions` sends a signed-out visitor to the login page, and `/llms.txt` lists no private page. Ask the designer to sign up once and confirm that the login code arrives by email.
 
 ---
 

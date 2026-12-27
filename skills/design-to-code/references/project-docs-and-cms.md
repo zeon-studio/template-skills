@@ -84,7 +84,7 @@ Sitepins is a git-based headless CMS that reads content straight from `src/conte
 
 ## 2. Set Up Project Skills, `.mcp.json` & Author the Template-Specific Skill
 
-Install the framework guidance skill (`astro-template-guidance` for Astro or `nextjs-template-guidance` for Next.js), configure `.mcp.json` (`"Astro docs"` for Astro or `"next-devtools"` for Next.js), and install `sitepins-cms-setup` plus Anthropics' `skill-creator` (pinned to commit `e599fbcef8b361848e833ec5e3f5de10f450dac7` from `anthropics/claude-plugins-official`) automatically:
+Install the framework guidance skill (`astro-template-guidance` for Astro or `nextjs-template-guidance` for Next.js websites and web apps), configure `.mcp.json` (`"Astro docs"` for Astro or `"next-devtools"` for Next.js), and install `sitepins-cms-setup` plus Anthropics' `skill-creator` (pinned to commit `e599fbcef8b361848e833ec5e3f5de10f450dac7` from `anthropics/claude-plugins-official`) automatically:
 
 ```bash
 node <path-to-design-to-code>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
@@ -109,7 +109,7 @@ In Antigravity, Claude Code, Codex, and Cursor (`skills.sh` standard), any skill
   1. Stack & commands (`pnpm dev`, `pnpm build`, `pnpm check`, deploy command) and the language mode (single-language, or multilingual with its language list).
   - **Don't copy framework rules into it.** For structure, content paths, routing, menus, and i18n, link to `.agents/skills/<framework>-template-guidance/` (and its `references/detect-mode.md` / `references/i18n-guidance.md`) instead of restating them; document only what is specific to this template.
   1. Exact `src/content/` collections, singletons, and frontmatter fields (derived from actual repo files).
-  2. Exact `src/config/theme.json` tokens (reminder: never add extra color/font variables or hardcode hex values).
+  2. Exact `src/config/theme.json` tokens (`src/styles/theme.css` in a web app) (reminder: never add extra color/font variables or hardcode hex values).
   3. Exact `src/layouts/` components, partials, and shortcodes.
   4. Responsive breakpoints (`375`, `768`, `1280`, `1920`), PageSpeed rules, `.sitepins/` sync rules, and **`main`-branch Git workflow**.
 - Validate the new skill with `skill-creator`'s validator:
@@ -145,6 +145,17 @@ Create `AGENTS.md` at the root of the generated template repository (and optiona
 <!-- END:template-agent-rules -->
 ```
 
+If the project came from Nextplate or Authplate, it already has an `AGENTS.md`: keep the blocks that Next.js manages (`BEGIN:nextjs-…`), and replace the rest.
+
+**For a web app, change these rules in the block:**
+
+- **Add "Project Type":** this is a web app; follow `.agents/skills/nextjs-template-guidance/references/webapp/`, not the website files next to that folder.
+- **Content First:** covers the public pages; app data lives in the database.
+- **Language Mode:** remove it; Authplate has one language.
+- **Minimal Theme Tokens:** colors in `src/styles/theme.css`, fonts in `src/app/layout.tsx`.
+- **Add "Private by default":** every dashboard screen and Server Action checks the session with `getServerAuth()`, and every new private route is added to `llms.exclude` in `src/config/config.json`.
+- **Add "Database":** change `src/prisma/contract.prisma`, then run `pnpm db:plan` and `pnpm db:migrate`; never edit generated files.
+
 ---
 
 ## 4. Handover Message for the Designer (Plain English, Zero Jargon)
@@ -152,7 +163,7 @@ Create `AGENTS.md` at the root of the generated template repository (and optiona
 In your final handover reply to the designer, keep everything visual, clear, and friendly — **avoid dumping internal file structures or developer jargon**. Include:
 
 1. **Your Site Summary:** Preview/live link, responsive check summary (Phone, Tablet, Small Laptop, Large Desktop), and actual Google PageSpeed scores.
-2. **Visual Editing (Sitepins CMS):** Explain simply that every page's text, images, navigation links, and blog/portfolio posts can be edited visually without touching code once connected to Sitepins.
+2. **Visual Editing (Sitepins CMS):** Explain simply that every page's text, images, navigation links, and blog/portfolio posts can be edited visually without touching code once connected to Sitepins. In a web app this covers the public pages, not the data people see after logging in.
 3. **Two Easy Shortcuts (`/slash-commands`) Anytime You Want AI Changes:**
    - **`/<project-slug>-guide`** — *"Ask me to add a new section/page, swap your brand colors or fonts, publish a new post, or deploy an update while keeping your layout and PageSpeed score safe."*
    - **`/design-to-code`** — *"Start a brand-new website or convert another Figma design anytime."*

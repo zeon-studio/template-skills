@@ -27,7 +27,7 @@ Starts the local development server.
 
 Compiles the application for production.
 
-- **What it does**: Runs generator scripts (`themeGenerator.js`, `jsonGenerator.js`) before `astro build`, followed by post-build generators such as `llmsGenerator.js` if configured.
+- **What it does**: Runs generator scripts (`themeGenerator.js`, `jsonGenerator.js`) before `astro build`, followed by `llmsGenerator.js`, which writes `llms.txt`, `llms-full.txt`, and one `.md` file per page. `pnpm generate-llms` runs only that generator, on an existing build. See `references/llms-txt.md`.
 
 ### `pnpm check`
 
@@ -45,9 +45,9 @@ Multilingual repos only (runs `scripts/removeMultilang.js`, then formats). Keeps
 
 - **`themeGenerator.js`**: Reads `src/config/theme.json` and emits CSS variables into `src/styles/generated-theme.css`.
 - **`jsonGenerator.js`**: Reads the blog folder (`src/content/blog/`) and writes `.json/posts.json` and `.json/search.json` for the search modal. In multilingual repos it loops every language in `language.json`, reads `src/content/<folder>/<contentDir>/`, and tags each entry with `lang`.
-- **`llmsGenerator.js`**: Generates `llms.txt` / `llms-full.txt` based on `config.json` → `llms`.
+- **`llmsGenerator.js`**: Converts the built pages to `llms.txt`, `llms-full.txt`, and one `.md` file per page in `dist/`, based on `config.json` → `llms`. See `references/llms-txt.md`.
 
 ## Common Mistakes / What NOT to do
 
 - **DO NOT** run bare `npx astro dev` or `astro build` when `package.json` wraps generator scripts — doing so skips `themeGenerator.js` and `jsonGenerator.js`, leaving CSS tokens stale and search broken.
-- **DO NOT** manually edit generated outputs (`search.json`, `generated-theme.css`, `llms.txt`); they are overwritten on the next run. Edit the source config or content files instead.
+- **DO NOT** manually edit generated outputs (`search.json`, `generated-theme.css`, `llms.txt`, `llms-full.txt`, per-page `.md`); they are overwritten on the next run. Edit the source config or content files instead.

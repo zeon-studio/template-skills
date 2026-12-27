@@ -26,6 +26,8 @@ This guide pairs the design-to-code workflow with the standard **content-first, 
 
 ## 2. Minimal Variables Rule (`src/config/theme.json`)
 
+> **Web apps (Authplate):** the same limits apply, but there is no `theme.json`. Put the colors in `src/styles/theme.css` (`:root` and `.dark`) and the fonts in `src/app/layout.tsx`. Map the palette like this: `primary` → `--primary-color`, `body` → `--body-color`, `border` → `--border-color`, `light` → `--light-color`, `text` → `--text-default-color`, `text_dark` → `--text-strong-color`, `text_light` → `--text-muted-color`. Also set `--text-primary-color` (text on primary buttons) and check its contrast. Keep the other variables; the UI components need them.
+
 **Never create dozens of color or font CSS variables.** Designers often export 40+ Figma tokens (`--blue-50..950`, `--heading-lg-tight`, `--card-bg-hover`). Consolidate them into the lean `theme.json` schema.
 
 ### Allowed Color Structure (`src/config/theme.json`)
@@ -104,7 +106,7 @@ This guide pairs the design-to-code workflow with the standard **content-first, 
 
 Folder layout, singleton vs collection files, index filenames, and helper functions are defined by the framework guidance skill — read it instead of copying a layout from here:
 
-- **One language:** `.agents/skills/<framework>-template-guidance/references/content-management.md` and `project-architecture.md`.
+- **One language:** the framework skill's `references/content-management.md` and `references/project-architecture.md`.
 - **Multiple languages:** the same skill's `references/i18n-guidance.md` (content is split per language, and every file exists once per language).
 
 Typical content to plan for: homepage (hero, features, sections), about, contact, reusable `sections/` (call-to-action, testimonial, FAQ), regular `pages/` (privacy, terms), and growing collections (`blog/`, `authors/`, `projects/`).
@@ -119,14 +121,24 @@ Typical content to plan for: homepage (hero, features, sections), about, contact
 - **Interactivity:** Keep pages `.astro` (0 KB JS) by default. Use React `.tsx` islands only for interactive controls (`SearchModal`, `ThemeSwitcher`, complex forms/carousels) with `client:idle` or `client:visible` (avoid `client:load` unless needed immediately on first paint; use `client:only="react"` for client-only browser state like localStorage banners).
 - **Scripts:** Include `scripts/themeGenerator.js`, `scripts/jsonGenerator.js`, and `scripts/llmsGenerator.js` wired into `package.json` `dev` and `build`. See [boilerplate-blueprint.md](./boilerplate-blueprint.md).
 
-#### Option B: Next.js (`nextjs-template-guidance` conventions)
+#### Option B: Next.js website (`nextjs-template-guidance` conventions)
 
 - **App Router, content parser, and routing:** follow `nextjs-template-guidance` (`adding-new-pages.md`, `content-management.md`, and `i18n-guidance.md` for multiple languages — `[locale]` routes, `next-intl`). Never create a root `pages/` directory.
 - **Metadata:** Use ONE metadata strategy consistently across routes — either Next.js `generateMetadata` / `export const metadata` OR `<SeoMeta />`, never both on the same route (prevents duplicate `<title>` / `<meta>` tags).
 - **Fonts:** Load Google Fonts cleanly via `next/font/google` matching `theme.json` or CSS font variables with `display: "swap"`.
 - **Server vs Client Components:** Keep `page.tsx`, sections, and cards as Server Components; put `"use client"` only on tiny interactive leaf components (`ThemeSwitcher`, mobile menu toggle if stateful, search modal).
 - **Static Export Readiness:** If deploying to **GitHub Pages** or **Cloudflare Static Assets**, configure `output: "export"` and `images: { unoptimized: true }` (or custom loader) in `next.config.*` so `next build` produces static `./out`.
-- **Scripts:** Include `scripts/themeGenerator.mjs`, `scripts/jsonGenerator.mjs`, `scripts/llmsGenerator.mjs` wired into `package.json`.
+- **Scripts:** Include `scripts/themeGenerator.mjs`, `scripts/jsonGenerator.mjs`, `scripts/llmsGenerator.mjs` (with `scripts/llmsRoutes.mjs`) wired into `package.json`.
+
+#### Option C: Next.js web app (`nextjs-template-guidance`, `references/webapp/`)
+
+The files named below are in that folder.
+
+- **Screens:** sort every frame of the design into public page, login page, dashboard screen, or protected screen, and place it as `adding-new-pages.md` describes.
+- **UI:** build buttons, inputs, tables, tabs, and dialogs from `src/layouts/components/ui/`. Restyle them through the theme colors before you change a component.
+- **Data:** public copy goes in `src/content/`. For lists and numbers on dashboard screens, add tables and queries (`database-and-actions.md`). If the designer only wants the look for now, use clearly marked sample data and tell them which screens don't show real data yet.
+- **Safety:** every dashboard screen and every action checks who is signed in (`authentication.md`).
+- **No static export:** a web app needs a server.
 
 ## 4. Centralize Global Chrome in `src/config/`
 

@@ -13,7 +13,7 @@ Before extracting a Figma design or running live browser/PageSpeed checks, verif
 
 ## 2. Preflight Check Workflow (Keep It Simple for Designers)
 
-Run this check silently **after** Phase 1 so you already know the designer's chosen website style (`astro` or `nextjs`) and design source:
+Run this check silently **after** Phase 1 so you already know the designer's chosen platform (`astro`, or `nextjs` for a Next.js website or web app) and design source:
 
 1. Quietly inspect static MCP configs (server names only, never prints secrets):
 
@@ -140,6 +140,6 @@ Once the user reloads their client:
 
 1. Confirm the Figma MCP responds (e.g., fetch the target Figma file/node URL from the user's prompt).
 2. Confirm Browser / Playwright / Chrome DevTools responds before starting live QA.
-3. Project-level `.mcp.json` (auto-created by `setup-project-skills.mjs` based on the chosen stack) keeps framework MCP docs/devtools committed with the template while personal tools (Figma, Playwright) stay global. Always treat `.agents/skills/<framework>-template-guidance/SKILL.md` as **top priority above `.mcp.json` docs/devtools** (use MCPs strictly for API lookup/debugging, never to replace `src/content/` or `theme.json` architecture):
+3. Project-level `.mcp.json` (auto-created by `setup-project-skills.mjs` based on the chosen stack) keeps framework MCP docs/devtools committed with the template while personal tools (Figma, Playwright) stay global. Always treat the framework skill's `SKILL.md` as **top priority above `.mcp.json` docs/devtools** (use MCPs strictly for API lookup/debugging, never to replace `src/content/` or theme architecture):
    - **Astro:** `{ "mcpServers": { "Astro docs": { "type": "http", "url": "https://mcp.docs.astro.build/mcp" } } }`
    - **Next.js:** `{ "mcpServers": { "next-devtools": { "command": "pnpm", "args": ["dlx", "next-devtools-mcp@latest"] } } }`

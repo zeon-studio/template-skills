@@ -1,11 +1,19 @@
 ---
 name: design-to-code
-description: Convert a designer's Figma file, mockup, or reference design into a production-ready, Sitepins-CMS-ready Astro or Next.js template. Use whenever a user or designer wants to turn a Figma design, UI mockup, screenshot, or website design into an Astro or Next.js template, build a responsive template from design, optimize for Lighthouse/PageSpeed 100, set up Sitepins CMS, create AGENTS.md plus a project skill/slash command, or deploy a designed template to GitHub Pages, Vercel, or Cloudflare. Trigger on /design-to-code or any design-to-Astro/Next.js template request.
+description: Convert a designer's Figma file, mockup, or reference design into a production-ready, Sitepins-CMS-ready Astro or Next.js website, or a Next.js web app with user accounts. Use whenever a user or designer wants to turn a Figma design, UI mockup, screenshot, or website design into an Astro or Next.js template or web app (dashboard, SaaS, login), build a responsive template from design, optimize for Lighthouse/PageSpeed 100, set up Sitepins CMS, create AGENTS.md plus a project skill/slash command, or deploy a designed template to GitHub Pages, Vercel, or Cloudflare. Trigger on /design-to-code or any design-to-Astro/Next.js template request.
 ---
 
 # Design to Code (`/design-to-code`)
 
 End-to-end runbook for designers converting a visual design (usually Figma, or a live reference/mockup) into a clean, fast, CMS-ready **Astro** or **Next.js** template.
+
+| Designer's choice | Built from | Framework skill |
+| --- | --- | --- |
+| Astro website | Blueprint in this skill | `astro-template-guidance` |
+| Next.js **website** | [Nextplate](https://github.com/zeon-studio/nextplate) | `nextjs-template-guidance`, files in `references/` |
+| Next.js **web app** (accounts, dashboard) | [Authplate](https://github.com/zeon-studio/authplate) | `nextjs-template-guidance`, files in `references/webapp/` |
+
+Below, "the framework skill" means the skill in the last column, and "the web app references" means `nextjs-template-guidance/references/webapp/`.
 
 > **Slash Command:** Install once (`pnpm dlx skills add zeon-studio/template-skills --skill design-to-code`) and invoke anytime by typing **`/design-to-code`** in your AI assistant.
 
@@ -18,10 +26,10 @@ The person using `/design-to-code` is a **designer**, not a developer.
 
 ## Non-Negotiable Technical Rules (Internal)
 
-1. **Content-folder only (`src/content/`):** Every piece of editable text, section data, page copy, blog post, author, FAQ, testimonial, and feature list MUST live in `src/content/` as YAML frontmatter + Markdown/MDX. Never hardcode copy in `.astro`/`.tsx` components or `src/data/*.ts`.
-2. **Minimal color & font variables (`src/config/theme.json`):** Never bloat CSS or `theme.json` with dozens of variables. Keep colors to the lean semantic palette (`primary`, `body`, `border`, `light`, `dark` + `text`, `text_dark`, `text_light`, plus optional `darkmode` mirror) and at most **2 font families** (`primary`, optional `secondary`) with a modular `base` + `scale` type system.
-3. **Never hand-write or guess package versions:** Never invent `"dependencies"`, `"devDependencies"`, or `"packageManager"` versions in `package.json` from memory. Always scaffold via the official CLI (`pnpm create astro@latest` / `pnpm create next-app@latest`) or install via `pnpm add <pkg>` / `pnpm add -D <pkg>` so live registry latest compatible versions are resolved, and verify with `pnpm outdated` or `pnpm dlx npm-check-updates`.
-4. **The framework guidance skill owns the template rules — don't restate them here:** `design-to-code` owns the *workflow* (intake, design inspection, QA, PageSpeed, CMS, docs, deploy). The installed `.agents/skills/astro-template-guidance` or `.agents/skills/nextjs-template-guidance` owns the *template rules*: single-language vs multilingual structure (`references/detect-mode.md`, `references/i18n-guidance.md`), folder layout, content paths, menus, routing, components, scripts, and styling. Read and follow it **first**; this skill's references only add what a from-scratch build needs on top (starter files, theme pipeline, packages). If anything here disagrees with the framework skill, the framework skill wins. Use framework MCPs (`Astro docs`, `next-devtools`) only for secondary API lookup or runtime debugging.
+1. **Content-folder only (`src/content/`):** Every piece of editable text, section data, page copy, blog post, author, FAQ, testimonial, and feature list MUST live in `src/content/` as YAML frontmatter + Markdown/MDX. Never hardcode copy in `.astro`/`.tsx` components or `src/data/*.ts`. In a web app this covers the public pages; button and field labels of app screens stay in the components, and user data lives in the database.
+2. **Minimal color & font variables (`src/config/theme.json`):** Never bloat CSS or `theme.json` with dozens of variables. Keep colors to the lean semantic palette (`primary`, `body`, `border`, `light`, `dark` + `text`, `text_dark`, `text_light`, plus optional `darkmode` mirror) and at most **2 font families** (`primary`, optional `secondary`) with a modular `base` + `scale` type system. **Web apps (Authplate) have no `theme.json`:** set the same lean palette in `src/styles/theme.css` and the fonts in `src/app/layout.tsx`, as the web app references describe (`styling-and-theming.md`).
+3. **Never hand-write or guess package versions:** Never invent `"dependencies"`, `"devDependencies"`, or `"packageManager"` versions in `package.json` from memory. Always scaffold via the official CLI (`pnpm create astro@latest`), start from the Nextplate or Authplate repository, or install via `pnpm add <pkg>` / `pnpm add -D <pkg>` so live registry latest compatible versions are resolved, and verify with `pnpm outdated` or `pnpm dlx npm-check-updates`.
+4. **The framework guidance skill owns the template rules — don't restate them here:** `design-to-code` owns the *workflow* (intake, design inspection, QA, PageSpeed, CMS, docs, deploy). The installed `.agents/skills/astro-template-guidance` or `.agents/skills/nextjs-template-guidance` owns the *template rules*: website vs web app (Next.js), single-language vs multilingual structure (`references/detect-mode.md`, `references/i18n-guidance.md`), folder layout, content paths, menus, routing, components, scripts, and styling. Read and follow it **first**; this skill's references only add what a from-scratch build needs on top (starter files, theme pipeline, packages). If anything here disagrees with the framework skill, the framework skill wins. Use framework MCPs (`Astro docs`, `next-devtools`) only for secondary API lookup or runtime debugging.
 5. **pnpm only:** Use `pnpm` for every install, script, and one-off CLI (`pnpm add`, `pnpm <script>`, `pnpm dlx <tool>`). Never use `npm`, `npx`, `yarn`, or `bun`.
 6. **Verify against the real repo & design:** Inspect the Figma frame / design in browser before coding, and verify generated files with the built-in audit script (`scripts/audit-template.mjs`) and live browser checks.
 7. **Work on `main` branch:** Initialize Git on `main` and commit/push all template updates directly to `main`.
@@ -52,7 +60,15 @@ If a brand name or pages are already visible in their screenshot/message (e.g. `
 
 1. **Website Style / Platform:**
    - `Marketing, agency, portfolio, or blog site (Recommended — Astro, fastest loading & top Google PageSpeed)`
-   - `Interactive web app or dynamic site with React features (Next.js)`
+   - `Site or app with more interactive features (Next.js)`
+
+   **If they choose Next.js, ask this right after, before anything else** (skip it only if they already told you which one it is):
+
+   *"What are you building?"*
+   - `A website — people visit to read, browse, and get in touch`
+   - `A web app — people sign up, log in, and use their own account or dashboard`
+
+   A website starts from **Nextplate**, a web app from **Authplate**. Don't show these names to the designer. If the design contradicts the answer (for example login and dashboard screens in a "website"), say what you see and ask again.
 2. **Design Source** *(skip if they already pasted a Figma link)*:
    - `Use the design image / screenshot I shared (Recommended)`
    - `I have a Figma link (paste link in Other)`
@@ -70,6 +86,13 @@ If a brand name or pages are already visible in their screenshot/message (e.g. `
    - `Publish live on Vercel (with GitHub)`
    - `Publish live on Cloudflare (with GitHub)`
    - `Publish live on GitHub Pages (with GitHub)`
+
+**For a web app, also adjust the questions:**
+
+- **First page:** ask what visitors see before they log in: `A public welcome page (Recommended)` or `The login page`.
+- **Languages:** the web app starter has one language. If they need more, explain that this is extra work and ask whether to start with one.
+- **Publishing:** offer only `Preview on my computer first (Recommended)` and `Publish live on Vercel (with GitHub)`. A web app needs a server and a database, so GitHub Pages can't run it.
+- **Accounts they will need:** tell them early, in plain words, that a web app needs a place to store users (a free online database works), an email account that sends login codes, and optionally Google or GitHub sign-in. They create these and enter the keys themselves; never ask them to paste passwords or keys into the chat.
 
 ## Phase 2: Quick Connection Check (Friendly & Automatic)
 
@@ -98,7 +121,7 @@ If a brand name or pages are already visible in their screenshot/message (e.g. `
      - `Show me easy step-by-step instructions to connect Figma (Recommended)`
      - `I'll export PNG / SVG images from Figma instead`
 
-3. **Refresh template skills already in the workspace:** if the workspace already has a project (`astro.config.*` / `next.config.*` / `package.json`) or `.agents/skills/astro-template-guidance` / `.agents/skills/nextjs-template-guidance`, quietly run the setup script now (see Phase 4 step 3). It compares every installed skill with the latest version and replaces outdated copies, so all later phases follow current rules. In an empty workspace this happens in Phase 4, right after scaffolding.
+3. **Refresh template skills already in the workspace:** if the workspace already has a project (`astro.config.*` / `next.config.*` / `package.json`) or one of the framework skills in `.agents/skills/`, quietly run the setup script now (see Phase 4 step 3). It compares every installed skill with the latest version and replaces outdated copies, so all later phases follow current rules. In an empty workspace this happens in Phase 4, right after scaffolding.
 
 4. **Only if they ask to connect Figma (or if no browser preview tool is available):** give the shortest 3-step guide for their current app only from [mcp-setup-guide.md](./references/mcp-setup-guide.md) in plain everyday words (no multi-IDE config walls, never edit their home-folder settings without permission).
 
@@ -116,26 +139,28 @@ Using Figma MCP (preferred for Figma URLs) or Playwright / Chrome DevTools / def
 1. Read [boilerplate-blueprint.md](./references/boilerplate-blueprint.md) and **enforce its exact template structure and live package installation workflow** even when starting in an empty workspace — never invent ad-hoc folder layouts, config filenames, token names, or hardcoded `package.json` version ranges.
 2. **Scaffold & install latest packages cleanly (Section 5 of `boilerplate-blueprint.md`):**
    - Check the active package manager version first (`pnpm --version`), and write the real detected `"packageManager"` value (or omit it rather than guessing an old version).
-   - When starting from scratch, scaffold with the official CLI (`pnpm create astro@latest` or `pnpm create next-app@latest` with `--yes` / non-interactive flags) OR run `pnpm init` followed by `pnpm add <runtime-pkgs>` and `pnpm add -D <dev-pkgs>` **without pinned historical versions** so the registry resolves the current latest releases (latest Astro, latest Next.js, Tailwind CSS v4+). A new site always starts on the **latest Astro release** — never pin or assume an older major.
+   - **Next.js website or web app:** start from the Nextplate or Authplate repository, as described in Section 5. Don't rebuild these templates by hand with `create-next-app`. Then replace the sample content, pages, and branding with the design.
+   - **Astro from scratch:** scaffold with the official CLI (`pnpm create astro@latest` with `--yes` / non-interactive flags) OR run `pnpm init` followed by `pnpm add <runtime-pkgs>` and `pnpm add -D <dev-pkgs>` **without pinned historical versions** so the registry resolves the current latest releases (latest Astro, Tailwind CSS v4+). A new site always starts on the **latest Astro release** — never pin or assume an older major.
    - Include standard `"check"` / `"typecheck"`, `"lint"`, and `"format"` scripts alongside `"dev"`, `"build"`, and `"preview"`, and verify after installation with `pnpm outdated` or `pnpm dlx npm-check-updates`.
 3. **Automatically install (or update) required project skills AND framework `.mcp.json`:**
-   Right after scaffolding the workspace, run the setup script once to install the matching framework guidance skill (`astro-template-guidance` for Astro, `nextjs-template-guidance` for Next.js), `sitepins-cms-setup`, and pinned `skill-creator` into `.agents/skills/` **and configure `.mcp.json`** with `"Astro docs"` (for Astro) or `"next-devtools"` (for Next.js):
+   Right after scaffolding the workspace, run the setup script once to install the matching framework guidance skill (`astro-template-guidance` for Astro, `nextjs-template-guidance` for Next.js websites and web apps), `sitepins-cms-setup`, and pinned `skill-creator` into `.agents/skills/` **and configure `.mcp.json`** with `"Astro docs"` (for Astro) or `"next-devtools"` (for Next.js websites and web apps):
 
    ```bash
    node <path-to-this-skill>/scripts/setup-project-skills.mjs . --framework <astro|nextjs>
    ```
 
    *(Skills that are already installed are compared with the latest version and replaced when outdated; pass `--no-update` to keep them as they are. Pass `--gitignore` if you want `.agents/skills/*` ignored instead of committed; `--framework` is also auto-detected when `astro.config.*` / `next.config.*` or `package.json` already exists.)*
-   Immediately read `.agents/skills/<framework>-template-guidance/SKILL.md` **first** — our template guide ALWAYS overrides generic `Astro docs` / `next-devtools` MCP patterns on file layout, content, and styling.
+   Immediately read the framework skill's `SKILL.md` **first** — our template guide ALWAYS overrides generic `Astro docs` / `next-devtools` MCP patterns on file layout, content, and styling.
 4. **Pick the language structure from the Phase 1 answer, using the framework skill (don't improvise one):**
    - **One language:** build the single-language (`main` branch) structure. Do not add any i18n files, `[...lang]` / `[locale]` routes, or language folders.
-   - **Multiple languages:** read the framework skill's `references/detect-mode.md` and `references/i18n-guidance.md`, and build exactly that multilingual structure (language config, per-language menus and UI strings, localized routes and content folders, language switcher). Starting from the template's `multilingual` branch is the safest base when one exists.
-5. Follow [design-tokens-and-content.md](./references/design-tokens-and-content.md) to set up:
+   - **Multiple languages:** read the framework skill's `references/detect-mode.md` and `references/i18n-guidance.md`, and build exactly that multilingual structure (language config, per-language menus and UI strings, localized routes and content folders, language switcher). Starting from the template's `multilingual` branch is the safest base when one exists (Nextplate and Astroplate have one, Authplate doesn't).
+5. Follow [design-tokens-and-content.md](./references/design-tokens-and-content.md) to set up the parts below. **For a web app, follow the web app references instead**: `theme.css` for colors, `src/app/layout.tsx` for fonts, `social.ts`, `components/ui/` for buttons and inputs, and `adding-new-pages.md` for public, dashboard, and protected screens (including "Make the homepage public").
    - `src/config/theme.json` + `scripts/themeGenerator.{js,mjs}` -> `src/styles/generated-theme.css` (Tailwind CSS v4 `@theme`).
    - `src/config/config.json`, the menu file(s) for the chosen language mode, `social.json` (plus `tsconfig.json` `@/*` / `@/components/*` / `@/partials/*` / `@/shortcodes/*` / `@/helpers/*` aliases).
    - `src/content/` + `src/content.config.ts` (Astro Zod) or `src/lib/contentParser.ts` (Next.js `gray-matter`).
    - `src/layouts/` (`Base.astro` / `layout.tsx`, `partials/`, `components/`, `shortcodes/`, `helpers/`), `src/lib/`, `src/pages/` or `src/app/`.
-6. Build every component with Tailwind v4 utilities referencing theme tokens (`bg-primary`, `text-text-dark`, `border-border`) — never raw hex codes or bloated per-component CSS variables.
+6. Build every component with Tailwind v4 utilities referencing theme tokens (`bg-primary`, `text-text-dark`, `border-border`) — never raw hex codes or bloated per-component CSS variables. Token class names differ in a web app (`bg-background`, `text-foreground`); see the web app references (`styling-and-theming.md`).
+7. **Files for AI search (`llms.txt` and a text version of each page):** make sure the build generates them, and that thank-you, pagination, and private pages are excluded. Follow the framework skill's `llms-txt.md`.
 
 ## Phase 5: Responsive Check & Live Browser Testing
 
@@ -148,9 +173,11 @@ Implement and test all 4 required viewport tiers in Playwright / Chrome DevTools
 
 Verify zero horizontal overflow, loaded images, clean typography scaling, mobile drawer/menu behavior, theme switcher, and zero console/network errors. For multilingual sites, also switch to every language (and check right-to-left layout if any language uses it).
 
+**Web apps:** also check the login, sign-up, and forgot-password screens, every dashboard screen with and without data, and that a signed-out visitor who opens a dashboard address lands on the login page. The preview needs the database and email settings from Phase 1. If they aren't ready, check the public pages and say which screens are still unchecked.
+
 ## Phase 6: Google PageSpeed / Lighthouse (~100 Score)
 
-Run a production build (`pnpm build`) and audit **Performance, Accessibility, Best Practices, and SEO** on both Mobile and Desktop using Lighthouse CLI or Chrome DevTools MCP (`lighthouse_audit`). Fix any deduction (LCP image priority, font preload, image dimensions, contrast, heading order, aria labels, metadata/sitemap) until all 4 categories reach **95–100** (aim for **100**). See [responsive-and-pagespeed.md](./references/responsive-and-pagespeed.md).
+Run a production build (`pnpm build`) and audit **Performance, Accessibility, Best Practices, and SEO** on both Mobile and Desktop using Lighthouse CLI or Chrome DevTools MCP (`lighthouse_audit`). Fix any deduction (LCP image priority, font preload, image dimensions, contrast, heading order, aria labels, metadata/sitemap) until all 4 categories reach **95–100** (aim for **100**). In a web app, apply this to the public pages; for screens behind the login, check accessibility and speed but ignore SEO. See [responsive-and-pagespeed.md](./references/responsive-and-pagespeed.md).
 
 ## Phase 7: Sitepins CMS Configuration
 
@@ -158,7 +185,7 @@ Follow the installed `.agents/skills/sitepins-cms-setup/SKILL.md` (already insta
 
 ## Phase 8: `skill-creator`, `AGENTS.md`, Template Skill & Slash Command
 
-1. **Verify required base skills in `.agents/skills/` (`skill-creator` pinned at `e599fbcef8b361848e833ec5e3f5de10f450dac7`, `<framework>-template-guidance`, and `sitepins-cms-setup`):**
+1. **Verify required base skills in `.agents/skills/` (`skill-creator` pinned at `e599fbcef8b361848e833ec5e3f5de10f450dac7`, the framework skill, and `sitepins-cms-setup`):**
 
    If not already installed (or refreshed) in Phase 4, run:
 
@@ -186,7 +213,7 @@ Follow the installed `.agents/skills/sitepins-cms-setup/SKILL.md` (already insta
 ## Phase 9: Git, GitHub & Live Deployment
 
 1. Initialize Git on `main` (`git init -b main`), create GitHub repository (`gh repo create`), commit, and push `origin main`. Enforce working directly on `main` for all updates.
-2. Configure and deploy to the user's chosen host (**GitHub Pages**, **Vercel**, or **Cloudflare**), update `src/config/config.json` `site.base_url` to the real live URL, push to `main`, and verify the live URL in the browser. See [git-and-deployment.md](./references/git-and-deployment.md).
+2. Configure and deploy to the user's chosen host (**GitHub Pages**, **Vercel**, or **Cloudflare**; for a web app see "Web Apps" in the guide), update `src/config/config.json` `site.base_url` to the real live URL, push to `main`, and verify the live URL in the browser. See [git-and-deployment.md](./references/git-and-deployment.md).
 
 ## Final Handover Checklist (Plain-English Summary for the Designer)
 

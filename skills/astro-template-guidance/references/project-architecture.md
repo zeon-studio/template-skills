@@ -62,4 +62,4 @@ When `pnpm dev` or `pnpm build` runs (see `references/script-usage.md`), `packag
 1. `node scripts/themeGenerator.js` -> Compiles `theme.json` to `generated-theme.css`.
 2. `node scripts/jsonGenerator.js` -> Generates `.json/posts.json` and `.json/search.json` from the blog content.
 3. `astro dev` / `astro build` -> The standard Astro build process.
-4. `node scripts/llmsGenerator.js` -> (Post-build) generates `llms.txt` for AI agent consumption based on `config.json` rules.
+4. `node scripts/llmsGenerator.js` -> (Post-build) generates `llms.txt`, `llms-full.txt`, and one `.md` file per page in `dist/` for AI agents, based on `config.json` → `llms`.

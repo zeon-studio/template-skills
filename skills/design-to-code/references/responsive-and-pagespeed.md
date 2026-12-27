@@ -26,7 +26,7 @@ Every page and section MUST adapt cleanly across all four screen classes:
 Start the production preview (or dev server):
 
 - Astro: `pnpm build && pnpm preview` (typically `http://localhost:4321`)
-- Next.js: `pnpm build && pnpm start` (or `pnpm dlx serve out` for static export, typically `http://localhost:3000`)
+- Next.js: `pnpm build && pnpm preview` for a website, `pnpm build && pnpm start` for a web app (or `pnpm dlx serve out` for static export, typically `http://localhost:3000`)
 
 Run these checks at **`375×812`**, **`768×1024`**, **`1280×800`**, and **`1920×1080`**:
 

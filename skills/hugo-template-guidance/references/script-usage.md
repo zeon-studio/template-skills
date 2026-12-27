@@ -28,7 +28,7 @@ Everything below uses `<pm>` for whatever you detected. Run syntax differs:
 | Command        | Does                                                     |
 | -------------- | -------------------------------------------------------- |
 | `<pm> dev`     | `themeGenerator.js --watch` + `hugo server` concurrently |
-| `<pm> build`   | `themeGenerator.js` then `hugo --gc --minify`            |
+| `<pm> build`   | `themeGenerator.js` then `hugo --gc --minify`; also writes `llms.txt` and each page's `index.md` (`references/llms-txt.md`) |
 | `<pm> preview` | production-flavored local server                         |
 
 **Never run bare `hugo server`** — it skips `themeGenerator.js`, leaving `generated-theme.css` stale and colors/fonts broken.

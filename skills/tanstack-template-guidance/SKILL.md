@@ -1,6 +1,6 @@
 ---
 name: tanstack-template-guidance
-description: Use this skill when working with a TanStack Start or TanStack Router template — adding file-based routes (src/routes/, routeTree.gen.ts), writing route loaders and server functions (createServerFn), managing markdown content via content-collections or custom loaders, configuring site/menu/social/SEO JSON files, building SSR-safe React components, running dev/build/start scripts, or customizing Tailwind CSS v4 and theme.json tokens. Make sure to use this skill for ANY question or task about the structure, usage, or customization of a TanStack Start template.
+description: Use this skill when working with a TanStack Start or TanStack Router template — adding file-based routes (src/routes/, routeTree.gen.ts), writing route loaders and server functions (createServerFn), managing markdown content via content-collections or custom loaders, configuring site/menu/social/SEO JSON files, building SSR-safe React components, running dev/build/start scripts, adding llms.txt and per-page .md files for AI agents, or customizing Tailwind CSS v4 and theme.json tokens. Make sure to use this skill for ANY question or task about the structure, usage, or customization of a TanStack Start template.
 ---
 
 # TanStack Start Template Guidance
@@ -25,6 +25,7 @@ Read the matching file in `references/` before acting:
 | Understand folder layout, request flow, and generated files | `references/project-architecture.md` |
 | Detect package manager and run dev/build/server scripts | `references/script-usage.md` |
 | Customize Tailwind v4 styles, SSR dark mode, or `theme.json` | `references/styling-and-theming.md` |
+| Add `llms.txt`, `llms-full.txt`, and a `.md` version of each page for AI agents | `references/llms-txt.md` |
 
 ## Steps
 

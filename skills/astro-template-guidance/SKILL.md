@@ -1,6 +1,6 @@
 ---
 name: astro-template-guidance
-description: Use this skill when working with an Astro template (such as Astroplate or Themefisher Astro themes), single-language or multilingual — detecting the language mode, adding .astro or markdown pages, managing Astro Content Collections (src/content.config.ts), configuring site/menu/social/SEO JSON files, building or editing .astro and React island components, running dev/build scripts, customizing Tailwind CSS v4 and theme.json tokens, or adding languages, translations, and [...lang] routing. Make sure to use this skill for ANY question or task about the structure, usage, or customization of an Astro template.
+description: Use this skill when working with an Astro template (such as Astroplate or Themefisher Astro themes), single-language or multilingual — detecting the language mode, adding .astro or markdown pages, managing Astro Content Collections (src/content.config.ts), configuring site/menu/social/SEO JSON files, building or editing .astro and React island components, running dev/build scripts, generating or adding llms.txt and per-page .md files for AI agents, customizing Tailwind CSS v4 and theme.json tokens, or adding languages, translations, and [...lang] routing. Make sure to use this skill for ANY question or task about the structure, usage, or customization of an Astro template.
 ---
 
 # Astro Template Guidance
@@ -27,6 +27,7 @@ Read the matching file in `references/` before acting:
 | Understand folder layout, data flow, and generated files | `references/project-architecture.md` |
 | Package manager (pnpm) and dev/build/generator scripts | `references/script-usage.md` |
 | Customize Tailwind v4 styles, dark mode, or `theme.json` | `references/styling-and-theming.md` |
+| Generate `llms.txt`, `llms-full.txt`, and a `.md` version of each page for AI agents | `references/llms-txt.md` |
 | Anything in a multilingual repo; add a language, translations, or `[...lang]` routing; convert to multilingual | `references/i18n-guidance.md` |
 
 ## Steps
