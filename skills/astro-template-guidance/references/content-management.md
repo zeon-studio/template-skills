@@ -51,8 +51,8 @@ Common fields often include:
   pnpm generate-json && pnpm exec astro dev --buildDrafts --buildFuture
   ```
 
-- `scripts/jsonGenerator.js` leaves drafts out of the search index but not future-dated posts, so a scheduled post can be found in search, with its full text, before its page exists. If that matters, also skip future dates there.
-- In a multilingual repo, `getTaxonomy` also counts drafts, so a category or tag used only by a draft gets an empty page.
+- Hidden entries are left out of search too. In older projects `scripts/jsonGenerator.js` only skips drafts, so scheduled posts can be found early; copy the current script from the matching Astroplate branch.
+- In older multilingual projects `getTaxonomy` also counts drafts, so a category used only by a draft gets an empty page. Copy the current `src/lib/taxonomyParser.astro`.
 
 ## Image Handling
 

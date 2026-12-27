@@ -212,11 +212,12 @@ Only when the user explicitly asks. Convert to exactly this structure; do not in
 10. Run `pnpm build` and check every language.
 
 <details>
-<summary><code>src/lib/utils/languageParser.ts</code> (use as-is)</summary>
+<summary><code>src/lib/utils/languageParser.ts</code> (use as-is, with `src/lib/utils/basePath.ts` from Astroplate)</summary>
 
 ```typescript
 import config from "../../config/config.json";
 import languagesJSON from "../../config/language.json";
+import { withBasePath, withoutBasePath } from "./basePath";
 const { default_language } = config.settings;
 
 const locales: { [key: string]: any } = {};
@@ -235,7 +236,7 @@ const languages = Object.keys(locales);
 export { languages, locales };
 
 export function getLangFromUrl(url: URL): string {
-  const [, lang] = url.pathname.split("/");
+  const [, lang] = withoutBasePath(url.pathname).split("/");
   if (locales.hasOwnProperty(lang)) {
     return lang;
   }
@@ -319,7 +320,7 @@ export const slugSelector = (url: string, lang: string) => {
     }
   }
 
-  return constructedUrl;
+  return withBasePath(constructedUrl);
 };
 ```
 
@@ -333,4 +334,4 @@ export const slugSelector = (url: string, lang: string) => {
 - **DO NOT** add a route outside `src/pages/[...lang]/` (except `404.astro`); it will exist for the default language only.
 - **DO NOT** write raw internal `href="/about"` links; use `slugSelector("/about", lang)`.
 - **DO NOT** add a string, menu item, or content file to one language only. Update every language, or ask the user for the translations.
-- **DO NOT** run `pnpm remove-multilang` without the user's confirmation; it deletes the other languages' menus and strings permanently and leaves their content behind (see `script-usage.md`).
+- **DO NOT** run `pnpm remove-multilang` without the user's confirmation; it deletes the other languages permanently.

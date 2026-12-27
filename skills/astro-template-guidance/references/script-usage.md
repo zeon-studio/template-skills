@@ -37,7 +37,9 @@ Runs Astro's TypeScript and content-collection checker (`astro check`). On a fre
 
 Optional utility script in templates that include it: runs `scripts/removeDarkmode.js` and formats the codebase to strip dark mode support permanently (confirm with the user before running).
 
-In Astroplate 6.2.1 (both branches) the script leaves the build broken, and its format step fails on `generated-theme.css`. After running it:
+If a customized file still has dark mode code, it lists the file and changes nothing. Run `pnpm build` afterwards.
+
+The script in older projects (it has no `LEFTOVERS` check) leaves the build broken. Copy the current one from Astroplate, or clean up after running it:
 
 1. In `src/layouts/partials/Header.astro`, remove the `ThemeSwitcher` import.
 2. In `src/styles/components.css`, change `prose-code:text-darkmode-text-dark` to `prose-code:text-white`.
@@ -47,7 +49,7 @@ In Astroplate 6.2.1 (both branches) the script leaves the build broken, and its 
 
 ### `pnpm remove-multilang`
 
-Multilingual repos only (runs `scripts/removeMultilang.js`, then formats). Keeps English only: rewrites `language.json` and deletes the other languages' `menu.<lang>.json` and `src/i18n/<lang>.json`. In Astroplate 6.2.1 it doesn't delete the translated content, although it says so: it looks for `src/content/<contentDir>/` instead of `src/content/<collection>/<contentDir>/`. The site builds without that content; delete those folders and the matching `.sitepins/schema/<collection>/<contentDir>.json` files by hand. If `default_language` isn't `en`, don't use the script. The `[...lang]` multilingual structure stays; it does **not** convert the repo to the single-language layout. Destructive and permanent, so confirm with the user before running.
+Multilingual repos only (runs `scripts/removeMultilang.js`, then formats). Keeps only `default_language`: rewrites `language.json` and deletes the other languages' content folders, Sitepins schemas, `menu.<lang>.json`, and `src/i18n/<lang>.json`. The script in older projects always keeps English and leaves the translated content behind; copy the current one from Astroplate's `multilingual` branch first. The `[...lang]` multilingual structure stays; it does **not** convert the repo to the single-language layout. Destructive and permanent, so confirm with the user before running.
 
 ## The `scripts/` Directory
 

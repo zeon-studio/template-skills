@@ -27,7 +27,7 @@ This is the master configuration file for the site.
 - **`metadata`**: Global SEO defaults (`meta_author`, `meta_image`, `meta_description`).
 - **`llms`**: Controls the files generated for AI agents (`generate_llms_txt`, `generate_llms_full_txt`, `generate_individual_md`) and which pages they cover (`include`, `exclude`). See `references/llms-txt.md` for the pattern rules.
 
-**Hosting under a sub-path:** `site.base_path` only sets Astro's `base`. In Astroplate, optimized images and scripts get the path, but internal links, the favicon, images in search results, and the links in `llms.txt` don't, so most links lead to a 404. A multilingual repo also shows the default language on every page, because `getLangFromUrl` reads the first URL segment. Prefer a domain or subdomain. If the user needs a sub-path, tell them these places must be changed first.
+**Hosting under a sub-path:** set `site.base_path` (such as `/docs`) and keep `base_url` as the domain only. Optimized images, scripts, and Markdown links get the path automatically. Wrap other internal links and `public/` files in `withBasePath` from `@/lib/utils/basePath`; in a multilingual repo `slugSelector` already does it for links. Raw HTML links in content need the path written by hand. If `basePath.ts` is missing, the project is older and most links break under a sub-path.
 
 ### `src/config/menu.json`
 
