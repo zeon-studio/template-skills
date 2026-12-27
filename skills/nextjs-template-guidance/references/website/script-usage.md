@@ -39,12 +39,9 @@ Runs automatically after `pnpm build` when defined in `package.json`.
 
 Optional utility script in templates that include it: runs `scripts/removeDarkmode.mjs` and formats the codebase to strip dark mode support permanently. Confirm with the user and commit first; there is no undo.
 
-The script in Nextplate 5.9.0 leaves the build broken. On Linux, first correct `header.tsx` to `Header.tsx` in the script, or it stops at once. After running it, finish by hand:
+It removes `dark:` classes, the `darkmode` colors in `theme.json`, the theme switcher, the dark logo, and their settings. If a customized file still has dark mode code, it lists the file and changes nothing. Run `pnpm build` afterwards.
 
-- Remove the `ThemeSwitcher` import from `src/layouts/partials/Header.tsx`; the file it points to is deleted.
-- Use only `logo` in `src/layouts/components/Logo.tsx`, and remove `logo_darkmode` from `config.json`; the dark logo is deleted too.
-- Set `settings.default_theme` to `light` and `settings.theme_switcher` to `false`.
-- Search `src/` for remaining `darkmode` classes, such as the one in `components.css`, then run `pnpm build`.
+The script in older projects leaves the build broken. If `scripts/removeDarkmode.mjs` mentions `header.tsx` in lowercase, first copy the current script and `src/layouts/shortcodes/Youtube.tsx` from the matching Nextplate branch.
 
 ### `pnpm lint`, `pnpm format`, `pnpm preview`
 

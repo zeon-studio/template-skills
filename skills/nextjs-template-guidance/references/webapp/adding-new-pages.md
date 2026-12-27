@@ -62,7 +62,7 @@ export default function MyPage() {
 }
 ```
 
-`SeoMeta` sets the title and meta tags. Don't also export `metadata` from the same page, or the tags appear twice. Link the page in `src/config/menu.json` → `main` or `footer`.
+`SeoMeta` sets the title and meta tags. Don't also export `metadata` from the same page, or the tags appear twice. Link the page in `src/config/menu.json` → `main` or `footer`, and add its path to `publicRoutes` in `src/app/sitemap.ts`.
 
 ## Dashboard page
 
@@ -112,7 +112,7 @@ By default `/` is the pricing page and requires a login. For a public landing pa
 1. Move `src/app/(protected)/page.tsx` to a new URL, for example `src/app/(protected)/plans/page.tsx`. Two pages can't both render `/`.
 2. Create `src/app/page.tsx` and keep its text in `src/content/homepage/_index.md`.
 3. In `src/proxy.ts`, replace `"/"` in `matcher` with the new path (`"/plans"`).
-4. In `src/config/config.json`, replace `"/"` in `llms.exclude` with the new path.
+4. In `src/config/config.json`, replace `"/"` in `llms.exclude` with the new path, and add `"/"` to `publicRoutes` in `src/app/sitemap.ts`.
 5. Choose where users land after sign-in. The fallback is `"/"` in `src/app/(auth)/layout.tsx`, `src/app/(auth)/signin/page.tsx`, and the forms in `src/layouts/components/Form/`. Use a dashboard page such as `/dashboard/subscriptions`.
 6. Update `src/config/menu.json` and the expected paths in `tests/routes/proxy.routes.test.ts`, then run `pnpm test`.
 

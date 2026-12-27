@@ -43,7 +43,7 @@ Every markdown file must start with YAML frontmatter.
 
 To preview hidden posts, run `BUILD_DRAFTS=true pnpm dev` or `BUILD_FUTURE=true pnpm dev` (single-language Nextplate; check `src/lib/contentParser.ts` for these names). Never set them for a production build.
 
-**Drafts can leak through search:** in Nextplate 5.9.0, `scripts/jsonGenerator.mjs` checks `draft` on an object that doesn't contain it, so drafts still land in the search index with their full text. Check `.json/search.json` before you publish a site with drafts. To fix it, return `[]` for a file when `data.draft` is true.
+**Older projects leak drafts through search:** there, `scripts/jsonGenerator.mjs` puts drafts and scheduled posts in the search index with their full text. If the script doesn't check `data.draft` right after `matter(file)`, copy the current script from the matching Nextplate branch.
 
 ## File Naming Conventions
 
