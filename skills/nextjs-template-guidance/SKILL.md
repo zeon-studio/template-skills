@@ -18,6 +18,8 @@ Unified handbook for Next.js App Router templates. Uses progressive disclosure s
 
 > **Verify before editing:** Templates vary across releases. Always inspect the target repo's actual files rather than assuming example paths or component names exist unchanged.
 >
+> **Next.js APIs:** these templates run a recent Next.js 16, which may differ from what you remember. Read the matching guide in `node_modules/next/dist/docs/` before you write Next.js code. If the folder is missing, use the official docs for the installed version.
+>
 > **Package manager:** always use **pnpm** (`pnpm install`, `pnpm add`, `pnpm <script>`, `pnpm dlx` instead of `npx`). Never use npm/npx. If the repo has a non-pnpm lockfile, ask the user before switching.
 
 ## Routing Guide

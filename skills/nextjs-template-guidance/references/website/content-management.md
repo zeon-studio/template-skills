@@ -18,7 +18,9 @@ Common examples often found here include:
 - **Blog Posts**: `src/content/blog/`
 - **Authors**: `src/content/authors/`
 - **Pages**: `src/content/pages/`
-- **Taxonomies**: E.g., `src/content/categories/`, `src/content/tags/`
+- **Single pages and reusable sections**: `src/content/homepage/`, `about/`, `contact/` (each an `_index.md`), and `src/content/sections/`
+
+Categories and tags have no folder in Nextplate. Their pages are built from the `categories` and `tags` of the blog posts, so a new term appears as soon as a post uses it.
 
 ## Frontmatter Schema
 
@@ -36,8 +38,12 @@ Every markdown file must start with YAML frontmatter.
 - `meta_title`: String. Used for SEO if different from `title`.
 - `categories`: Array of strings (e.g., `["Application", "Data"]`).
 - `tags`: Array of strings (e.g., `["nextjs", "tailwind"]`).
-- `author`: String. Matches the name of an author in `src/content/authors/`.
-- `draft`: Boolean (`true`/`false`). If `true`, the post is excluded from production builds.
+- `author`: String. Must match the `title` of a file in `src/content/authors/`, and the filename must be the same name in kebab-case (`John Doe` → `john-doe.md`), or the author link leads to a 404.
+- `draft`: Boolean (`true`/`false`). If `true`, the post is hidden, in `pnpm dev` too. A post with a future `date` is hidden the same way.
+
+To preview hidden posts, run `BUILD_DRAFTS=true pnpm dev` or `BUILD_FUTURE=true pnpm dev` (single-language Nextplate; check `src/lib/contentParser.ts` for these names). Never set them for a production build.
+
+**Drafts can leak through search:** in Nextplate 5.9.0, `scripts/jsonGenerator.mjs` checks `draft` on an object that doesn't contain it, so drafts still land in the search index with their full text. Check `.json/search.json` before you publish a site with drafts. To fix it, return `[]` for a file when `data.draft` is true.
 
 ## File Naming Conventions
 

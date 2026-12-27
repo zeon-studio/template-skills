@@ -19,9 +19,10 @@ Common examples often found here include:
 
 This is the master configuration file for the site.
 
-- **`site`**: Contains basic site info like `title`, `base_url`, `favicon`, `logo` paths, and logo dimensions.
-- **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light), and `pagination` limits.
-- **`params`**: Contains global parameters like `contact_form_action` and `copyright` text.
+- **`site`**: Contains basic site info like `title`, `base_url`, `favicon`, `logo` paths, and logo dimensions. To host under a sub-path, check `next.config.mjs` first: Nextplate 5.9.0 reads `config.base_path` instead of `config.site.base_path`, so the setting has no effect until you correct that line.
+- **`settings`**: Controls feature flags like `search`, `searchable_folders`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light/system), `pagination` limits, and `blog_folder`.
+- **`announcement`**, **`navigation_button`**, **`google_tag_manager`**, **`disqus`**: Optional features. Turn them off with `enable: false`. Nextplate ships with Disqus on and a demo `shortname`; replace it or turn it off.
+- **`params`**: Contains global parameters like `contact_form_action` and `copyright` text. While `contact_form_action` is `#`, contact form messages go nowhere; set the URL of a form service.
 - **`metadata`**: Global SEO defaults (`meta_author`, `meta_image`, `meta_description`).
 - **`llms`**: Controls the files generated for AI agents (`generate_llms_txt`, `generate_llms_full_txt`, `generate_individual_md`) and which pages they cover (`include`, `exclude`). See `references/website/llms-txt.md` for the pattern rules.
 
@@ -29,7 +30,7 @@ This is the master configuration file for the site.
 
 Controls the header and footer navigation menus.
 
-- **`main`**: Array of objects for the header menu (`name`, `url`). Supports nested menus.
+- **`main`**: Array of objects for the header menu (`name`, `url`). For a dropdown, add `hasChildren: true` and `children`.
 - **`footer`**: Array of objects for footer links.
 
 ### `src/config/social.json`
@@ -50,6 +51,8 @@ SEO is handled dynamically, with fallbacks:
 2. **Global Fallback**: If a specific page lacks SEO fields, the system falls back to `config.json` -> `metadata`.
 
 The `<SeoMeta />` component in `src/layouts/partials/SeoMeta.tsx` orchestrates this metadata injection into the `<head>`.
+
+**Sitemap and `robots.txt`:** `next-sitemap` creates both after the build with the domain from the `SITE_URL` environment variable, not from `base_url`. Without it they point to `https://example.com`, so set `SITE_URL` on the host or change the fallback in `next-sitemap.config.js`.
 
 ## Common Mistakes / What NOT to do
 

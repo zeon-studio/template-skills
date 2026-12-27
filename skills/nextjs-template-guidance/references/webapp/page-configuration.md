@@ -27,7 +27,9 @@ There is no `theme.json`; colors and fonts are in CSS (`references/webapp/stylin
 
 ## SEO
 
-Render `<SeoMeta />` from `@/partials/SeoMeta` with `title`, `meta_title`, `description`, and `image`. Missing values fall back to `config.json`. The sitemap URL comes from `SITE_URL` in `next-sitemap.config.js`.
+Render `<SeoMeta />` from `@/partials/SeoMeta` with `title`, `meta_title`, `description`, and `image`. Missing values fall back to `config.json`.
+
+**Sitemap and `robots.txt`:** Authplate 3.0.0 doesn't generate them. `next-sitemap.config.js` is there, but the package isn't installed, and the files in `public/` are old samples for `example.com`. Before launch, replace them: delete `public/sitemap*.xml` and `public/robots.txt`, then add `src/app/sitemap.ts` and `src/app/robots.ts` with the public pages only.
 
 ## Environment variables
 
@@ -44,4 +46,4 @@ Copy `.env.example` to `.env`. The user fills in the secrets; don't ask for them
 | `SALT_ROUND` | Listed in `.env.example`; hashing in `auth.ts` uses a fixed 10 rounds |
 | `NEXT_PUBLIC_STRIPE_PUBLIC_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Only needed once you connect Stripe |
 
-When you add a variable, also add it to `.env.example` and the schema in `src/lib/env.ts`. The variables are only validated where code imports `env` from that file. Variables starting with `NEXT_PUBLIC_` are visible in the browser; never use that prefix for a secret.
+When you add a variable, also add it to `.env.example` and the schema in `src/lib/env.ts`. The variables are only validated where code imports `env` from that file, and nothing imports it by default, so a missing variable shows up as a runtime error. Variables starting with `NEXT_PUBLIC_` are visible in the browser; never use that prefix for a secret.

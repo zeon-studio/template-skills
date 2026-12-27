@@ -26,7 +26,7 @@ pnpm dlx shadcn@latest add dialog
 Then check the result:
 
 - It landed in `src/layouts/components/ui/`.
-- It imports from `@base-ui/react`, not `@radix-ui/*`. Base UI uses the `render` prop where Radix uses `asChild`. Compare with an existing component.
+- It imports from `@base-ui/react`, not `@radix-ui/*`. Base UI uses the `render` prop where Radix uses `asChild`. The template's `button`, `alert-dialog`, `dropdown-menu`, and `sheet` also accept `asChild` through a small wrapper, but a newly added component doesn't. Compare with an existing component.
 - It didn't overwrite a component that the project had changed.
 
 Notifications use `toast` from `@/components/ui/toast`. The `Toaster` is already in `src/app/layout.tsx`.
