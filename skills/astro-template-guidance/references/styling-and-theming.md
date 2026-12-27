@@ -45,6 +45,8 @@ Edit `src/config/theme.json`:
 }
 ```
 
+`astro.config.mjs` passes every `font_family` entry to Astro's Font API, which downloads the fonts from Google at build time. Use the exact form `Name:wght@400;600` (`+` for spaces in the name). Weight ranges (`100..900`) and italics (`ital,wght@...`) aren't parsed.
+
 ## Tailwind CSS v4 Integration
 
 The main Tailwind configuration is CSS-driven in Tailwind v4. The entry point is `src/styles/main.css`, which typically loads `@import "tailwindcss";`, `@plugin "@tailwindcss/forms";`, `@plugin "@tailwindcss/typography";`, `@plugin 'tailwind-bootstrap-grid';`, `@custom-variant dark (&:where(.dark, .dark *));`, and `@import "./generated-theme.css";`.
@@ -64,9 +66,7 @@ Dark mode is handled using a custom Tailwind variant.
 
 - The `src/styles/main.css` defines `@custom-variant dark (&:where(.dark, .dark *));`.
 - When in dark mode, a `.dark` class is added to the HTML element.
-- The CSS variables generated for `darkmode` in `theme.json` automatically apply.
-
-To use dark mode specific Tailwind classes, prefix them with `dark:` (e.g., `dark:bg-darkmode-body`).
+- The `darkmode` colors in `theme.json` become separate tokens (`--color-darkmode-*`). They don't replace the default colors automatically, so every colored element needs both classes, e.g. `bg-body dark:bg-darkmode-body`.
 
 ## Common Mistakes / What NOT to do
 

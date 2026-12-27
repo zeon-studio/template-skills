@@ -21,7 +21,7 @@ Themefisher templates use **pnpm**. Run every install and script with pnpm:
 
 Starts the local development server.
 
-- **What it does**: Typically runs `astro dev` alongside watch scripts — `themeGenerator.js --watch` to regenerate CSS variables when `theme.json` changes, and `jsonGenerator.js` to keep the search index up to date.
+- **What it does**: Typically runs `astro dev` alongside watch scripts — `themeGenerator.js --watch` to regenerate CSS variables when `theme.json` changes. `jsonGenerator.js` runs once at startup, so run `pnpm generate-json` (or restart) to see new posts in search.
 
 ### `pnpm build`
 
@@ -31,15 +31,23 @@ Compiles the application for production.
 
 ### `pnpm check`
 
-Runs Astro's TypeScript and content-collection checker (`astro check`).
+Runs Astro's TypeScript and content-collection checker (`astro check`). On a fresh clone run `pnpm generate-json` first; without `.json/search.json` it reports errors in `SearchModal.tsx`.
 
 ### `pnpm remove-darkmode`
 
 Optional utility script in templates that include it: runs `scripts/removeDarkmode.js` and formats the codebase to strip dark mode support permanently (confirm with the user before running).
 
+In Astroplate 6.2.1 (both branches) the script leaves the build broken, and its format step fails on `generated-theme.css`. After running it:
+
+1. In `src/layouts/partials/Header.astro`, remove the `ThemeSwitcher` import.
+2. In `src/styles/components.css`, change `prose-code:text-darkmode-text-dark` to `prose-code:text-white`.
+3. In `src/config/config.json`, set `settings.theme_switcher` to `false`, so the deleted dark logo isn't loaded.
+4. In `src/layouts/Base.astro`, remove the `theme-color` tag for `prefers-color-scheme: dark`.
+5. Run `node scripts/themeGenerator.js`, `pnpm format`, and `pnpm build`.
+
 ### `pnpm remove-multilang`
 
-Multilingual repos only (runs `scripts/removeMultilang.js`, then formats). Keeps English only: rewrites `language.json`, deletes the other languages' `src/content/<collection>/<contentDir>/` folders, `menu.<lang>.json`, and `src/i18n/<lang>.json`. The `[...lang]` multilingual structure stays; it does **not** convert the repo to the single-language layout. Destructive and permanent, so confirm with the user before running.
+Multilingual repos only (runs `scripts/removeMultilang.js`, then formats). Keeps English only: rewrites `language.json` and deletes the other languages' `menu.<lang>.json` and `src/i18n/<lang>.json`. In Astroplate 6.2.1 it doesn't delete the translated content, although it says so: it looks for `src/content/<contentDir>/` instead of `src/content/<collection>/<contentDir>/`. The site builds without that content; delete those folders and the matching `.sitepins/schema/<collection>/<contentDir>.json` files by hand. If `default_language` isn't `en`, don't use the script. The `[...lang]` multilingual structure stays; it does **not** convert the repo to the single-language layout. Destructive and permanent, so confirm with the user before running.
 
 ## The `scripts/` Directory
 

@@ -19,11 +19,15 @@ Common examples often found here include:
 
 This is the master configuration file for the site.
 
-- **`site`**: Contains basic site info like `title`, `base_url`, `favicon`, `logo` paths, and logo dimensions.
-- **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light), and `pagination` limits.
+- **`site`**: Contains basic site info like `title`, `base_url`, `base_path`, `trailing_slash`, `favicon`, `logo` paths, and logo dimensions.
+- **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (`light`, `dark`, or `system`), `pagination` (posts per page), and `summary_length`. `blog_folder` does not move the blog: the route and collection names are fixed in `src/pages/blog/`, so leave it as `blog`.
+- **`announcement`**: The dismissible top bar (`enable`, `content`, `expire_days`). In a multilingual repo the text is the `announcement` key in `src/i18n/<lang>.json`.
+- **`navigation_button`**, **`google_tag_manager`**, **`disqus`**: Each has an `enable` flag.
 - **`params`**: Contains global parameters like `contact_form_action` and `copyright` text.
 - **`metadata`**: Global SEO defaults (`meta_author`, `meta_image`, `meta_description`).
 - **`llms`**: Controls the files generated for AI agents (`generate_llms_txt`, `generate_llms_full_txt`, `generate_individual_md`) and which pages they cover (`include`, `exclude`). See `references/llms-txt.md` for the pattern rules.
+
+**Hosting under a sub-path:** `site.base_path` only sets Astro's `base`. In Astroplate, optimized images and scripts get the path, but internal links, the favicon, images in search results, and the links in `llms.txt` don't, so most links lead to a 404. A multilingual repo also shows the default language on every page, because `getLangFromUrl` reads the first URL segment. Prefer a domain or subdomain. If the user needs a sub-path, tell them these places must be changed first.
 
 ### `src/config/menu.json`
 

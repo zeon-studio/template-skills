@@ -38,11 +38,25 @@ Common fields often include:
 
 - Use kebab-case for filenames: `my-new-post.md`
 - The filename (without extension) usually becomes the URL slug (e.g., `/blog/my-new-post`), depending on `src/content.config.ts` and the route's `getStaticPaths`.
-- For folder/section index pages, check the existing folder convention first — Themefisher Astro templates commonly use `-index.md` (loaded via `getListPage(collection, "-index")`, while `getSinglePage(collection)` skips `-`-prefixed index entries and `draft: true` items).
+- To change a URL, rename the file. Don't add a `slug` field: Astro uses it as the entry id, so in Astroplate the search result links to a 404, and in a multilingual repo the page disappears.
+- Keep entries directly in the collection folder (or its `<contentDir>` folder). A file in a subfolder such as `blog/2024/post.md` breaks the build in a single-language repo, and is missing from search in a multilingual one.
+- For folder/section index pages, check the existing folder convention first — Themefisher Astro templates commonly use `-index.md` (loaded via `getListPage(collection, "-index")`, while `getSinglePage(collection)` skips `-`-prefixed index entries, `draft: true` items, and items with a future `date`).
+
+## Drafts and Scheduled Posts
+
+- `draft: true` hides an entry. An entry with a future `date` stays hidden until the first build after that date; nothing publishes it without a new build.
+- To preview them locally, run the search index and Astro directly, because flags added to `pnpm dev` or `pnpm build` don't reach Astro:
+
+  ```bash
+  pnpm generate-json && pnpm exec astro dev --buildDrafts --buildFuture
+  ```
+
+- `scripts/jsonGenerator.js` leaves drafts out of the search index but not future-dated posts, so a scheduled post can be found in search, with its full text, before its page exists. If that matters, also skip future dates there.
+- In a multilingual repo, `getTaxonomy` also counts drafts, so a category or tag used only by a draft gets an empty page.
 
 ## Image Handling
 
-- **Astroplate convention (`public/images/`):** Place images in `public/images/` and reference them in frontmatter/markdown with root-relative paths (`/images/my-image.jpg`). Components render them through `ImageMod.astro` (`import.meta.glob("/public/images/...")` + Astro `<Image />` with `sharp`).
+- **Astroplate convention (`public/images/`):** Place images in `public/images/` and reference them in frontmatter/markdown with root-relative paths (`/images/my-image.jpg`). Components render them through `ImageMod.astro` (`import.meta.glob("/public/images/...")` + Astro `<Image />` with `sharp`), which converts them to WebP. Its glob accepts `jpeg`, `jpg`, `png`, and `gif`, plus `svg` on the `main` branch only. Any other type (`webp`, `avif`) or a wrong path renders nothing: the build passes and only logs `Image not found`. Add the extension to the glob if you need it.
 - **Astro `image()` schema convention (`src/assets/images/`):** Some themes validate images with Astro's `image()` Zod helper in `src/content.config.ts` and store them under `src/assets/images/` using relative frontmatter paths (e.g., `../../assets/images/hero.jpg`). Verify `src/content.config.ts` before adding images.
 - Example: `![Alt text](/images/my-image.jpg)`
 

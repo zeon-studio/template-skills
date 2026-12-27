@@ -75,5 +75,5 @@ If the page requires custom layout structures, heavy data fetching, or multiple 
 
 - **DO NOT** create a `page.tsx` file for routing. Astro uses `.astro` files in `src/pages/` or markdown files rendered via `[regular].astro`.
 - **DO NOT** omit `<Base>` on custom `.astro` pages — without it, the page lacks global stylesheets, header, footer, and SEO tags.
-- **DO NOT** manually create `.astro` routes in `src/pages/` for slugs already handled by `[regular].astro`, as overlapping routes cause build conflicts.
+- **DO NOT** manually create `.astro` routes in `src/pages/` for slugs already handled by `[regular].astro`. The `.astro` file wins, the Markdown page is silently replaced, and the build only logs a warning.
 - **DO NOT** guess the component structure for page headers or layouts. Inspect existing custom `.astro` pages so you use the right top-level layout and section components.

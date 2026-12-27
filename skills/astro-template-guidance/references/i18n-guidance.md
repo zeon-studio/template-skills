@@ -41,7 +41,7 @@ The multilingual structure used by Astroplate's `multilingual` branch and Themef
 
 - `default_language` — fallback language; its URLs have no prefix (`/about`), other languages are prefixed (`/fr/about`).
 - `disable_languages` — language codes to hide without deleting their files.
-- `default_language_in_subdir` — `true` prefixes the default language too (`/en/about`).
+- `default_language_in_subdir` — `true` prefixes the default language in links (`/en/about`). It only changes links: the default language is always built twice, with and without the prefix, and both versions are in the sitemap.
 
 `astro.config.mjs` reads both files and sets `i18n: { locales: filteredSupportedLang, defaultLocale: default_language }`, where the list is built from `language.json` minus `disable_languages`, with no empty string.
 
@@ -62,6 +62,7 @@ src/content/
 
 - Collections in `src/content.config.ts` keep `base: "src/content/<collection>"` and a recursive pattern (`**/*.{md,mdx}`; the homepage uses `**/-*.{md,mdx}` to load only its `-index` files), so entry ids become `<contentDir>/<file>` (for example `english/post-1`).
 - Single-file section collections use a one-level wildcard: `pattern: "*/call-to-action.{md,mdx}"`.
+- Never add a `slug` field to the frontmatter. It replaces the entry id, so the entry no longer matches its `contentDir` and the page isn't built.
 - The slug is the last id segment (`post.id.split("/").pop()`). Translations are matched by **identical filenames**, so never translate filenames.
 
 ## 4. Content Helpers (multilingual signatures)
@@ -332,4 +333,4 @@ export const slugSelector = (url: string, lang: string) => {
 - **DO NOT** add a route outside `src/pages/[...lang]/` (except `404.astro`); it will exist for the default language only.
 - **DO NOT** write raw internal `href="/about"` links; use `slugSelector("/about", lang)`.
 - **DO NOT** add a string, menu item, or content file to one language only. Update every language, or ask the user for the translations.
-- **DO NOT** run `pnpm remove-multilang` without the user's confirmation; it deletes the other languages permanently.
+- **DO NOT** run `pnpm remove-multilang` without the user's confirmation; it deletes the other languages' menus and strings permanently and leaves their content behind (see `script-usage.md`).

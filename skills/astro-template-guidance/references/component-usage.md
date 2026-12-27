@@ -11,7 +11,7 @@ Components are grouped into four folders within `src/layouts/` (aliases from `ts
 1. **`src/layouts/components/`** (`@/components/*`): Smaller, reusable `.astro` UI elements.
 2. **`src/layouts/partials/`** (`@/partials/*`): Larger page sections or layout wrappers.
 3. **`src/layouts/helpers/`** (`@/helpers/*`): React (`.tsx`) islands such as `SearchModal`, `Announcement`, `Disqus`.
-4. **`src/layouts/shortcodes/`** (`@/shortcodes/*`): MDX shortcodes (`Button`, `Accordion`, `Notice`, `Tabs`, `Video`, `Youtube`), auto-imported in `astro.config.mjs`.
+4. **`src/layouts/shortcodes/`** (`@/shortcodes/*`): MDX shortcodes (`Button`, `Accordion`, `Notice`, `Tabs`, `Video`, `Youtube`), auto-imported in `astro.config.mjs`. A new shortcode must be added to the `AutoImport` list there, or MDX files have to import it.
 
 > [!IMPORTANT]
 > **Component Verification Required:** Because this skill is used across multiple templates, the components listed below are **JUST EXAMPLES**. Components may be missing, renamed, or structured differently depending on the specific template you are working with. **You MUST ALWAYS verify component existence and read their actual implementation by checking `src/layouts/components/` and `src/layouts/partials/` before attempting to use or modify them.**

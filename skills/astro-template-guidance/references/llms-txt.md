@@ -59,7 +59,7 @@ With server output, look in `dist/client/`.
 ```
 
 - `include` is an allow-list: empty means all pages, otherwise only the matching ones. `exclude` is applied on top.
-- Links use `site.base_url`, so it must be the real domain.
+- Links use `site.base_url`, so it must be the real domain. `site.base_path` is not added to them.
 
 Patterns are matched against the built HTML files, so they behave differently from the Next.js templates:
 

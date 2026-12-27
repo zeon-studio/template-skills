@@ -44,10 +44,10 @@ This template leverages the Astro Content Collections API:
 
 ### ✅ Safe to Edit
 
-- **`src/content/**`\*\*: Where all text and image content lives.
-- **`src/config/**`\*\*: Where global settings, menus, and theming (colors/fonts) are defined.
-- **`src/pages/**`\*\*: Add new routes or modify page templates here.
-- **`src/layouts/**`\*\*: Modify or add UI components.
+- **`src/content/`**: Where all text and image content lives.
+- **`src/config/`**: Where global settings, menus, and theming (colors/fonts) are defined.
+- **`src/pages/`**: Add new routes or modify page templates here.
+- **`src/layouts/`**: Modify or add UI components.
 - **`src/content.config.ts`**: Edit this if you add new content folders or change frontmatter requirements.
 
 ### 🚫 NEVER Touch (Without Extreme Caution)
