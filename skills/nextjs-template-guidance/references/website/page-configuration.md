@@ -2,7 +2,7 @@
 
 This skill explains how to configure global settings, navigation, social links, and SEO metadata in this Next.js template.
 
-> **Multilingual repo?** (see `detect-mode.md`) There is no `menu.json`: each locale has `src/config/menu.<locale>.json` (loaded by `getLocaleMenu` in `src/app/[locale]/layout.tsx`), UI strings live in `src/i18n/<locale>.json`, and locales are configured in `config.json` → `internationalization`. See `i18n-guidance.md`.
+> **Multilingual repo?** (see `references/detect-mode.md`) There is no `menu.json`: each locale has `src/config/menu.<locale>.json` (loaded by `getLocaleMenu` in `src/app/[locale]/layout.tsx`), UI strings live in `src/i18n/<locale>.json`, and locales are configured in `config.json` → `internationalization`. See `references/website/i18n-guidance.md`.
 
 ## Global Configuration Files
 
@@ -23,7 +23,7 @@ This is the master configuration file for the site.
 - **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light), and `pagination` limits.
 - **`params`**: Contains global parameters like `contact_form_action` and `copyright` text.
 - **`metadata`**: Global SEO defaults (`meta_author`, `meta_image`, `meta_description`).
-- **`llms`**: Controls the files generated for AI agents (`generate_llms_txt`, `generate_llms_full_txt`, `generate_individual_md`) and which pages they cover (`include`, `exclude`). See `references/llms-txt.md` for the pattern rules.
+- **`llms`**: Controls the files generated for AI agents (`generate_llms_txt`, `generate_llms_full_txt`, `generate_individual_md`) and which pages they cover (`include`, `exclude`). See `references/website/llms-txt.md` for the pattern rules.
 
 ### `src/config/menu.json`
 
@@ -40,7 +40,7 @@ Contains links to social media profiles. Used by the `<Social />` component.
 
 ### `src/config/theme.json`
 
-Controls colors and fonts. See `references/styling-and-theming.md` for details.
+Controls colors and fonts. See `references/website/styling-and-theming.md` for details.
 
 ## SEO Metadata
 

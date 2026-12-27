@@ -21,6 +21,8 @@ Themefisher/Gethugothemes templates ship an installed guidance skill inside the 
   page-configuration.md      ← config files (site config, menu, params)
 ```
 
+For `nextjs`, these files are one level deeper: `references/website/` for websites, or `references/webapp/` for web apps with user accounts. `references/detect-mode.md` tells you which one the repo is.
+
 `<framework>` is one of `astro`, `nextjs`, `tanstack`, `hugo`. **Read that repo's `content-management.md` and `project-architecture.md` first** — they are the source of truth for *this* template's content layout, loader wiring, and required frontmatter. This Sitepins skill and those guidance skills come from the same `template-skills` repo, so they agree by design.
 
 ### Install the guidance skill if it's missing
@@ -76,7 +78,7 @@ src/content/
 └── contact/-index.md        # (or index.md)
 ```
 
-For **multilingual Astro / Next.js** templates, mirror the language layout the framework skill describes (its `references/i18n-guidance.md`): Astro nests a language folder inside each collection (`src/content/blog/english/`), Next.js nests collections inside a locale folder (`src/content/en/blog/`). With `content` set to `src/content`, schemas follow the same resolution rule: `schema/blog/english.json` (Astro) or `schema/en/blog.json` (Next.js), one per language.
+For **multilingual Astro / Next.js** templates, mirror the language layout the framework skill describes (`references/i18n-guidance.md` for Astro, `references/website/i18n-guidance.md` for Next.js): Astro nests a language folder inside each collection (`src/content/blog/english/`), Next.js nests collections inside a locale folder (`src/content/en/blog/`). With `content` set to `src/content`, schemas follow the same resolution rule: `schema/blog/english.json` (Astro) or `schema/en/blog.json` (Next.js), one per language.
 
 For **Hugo**, mirror the existing language tree instead (`content/english/blog/`, `content/english/authors/`, `content/english/sections/`, `content/english/about/_index.md`), and follow that repo's `content-management.md`.
 

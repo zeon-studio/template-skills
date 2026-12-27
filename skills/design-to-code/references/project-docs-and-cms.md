@@ -107,7 +107,7 @@ In Antigravity, Claude Code, Codex, and Cursor (`skills.sh` standard), any skill
 - Avoid long generic names like `custom-nextjs-website-architecture-instructions-v1`.
 - Write `SKILL.md` with clear YAML frontmatter (`name` + trigger-rich `description` under 1024 chars, no `<` or `>`) and document:
   1. Stack & commands (`pnpm dev`, `pnpm build`, `pnpm check`, deploy command) and the language mode (single-language, or multilingual with its language list).
-  - **Don't copy framework rules into it.** For structure, content paths, routing, menus, and i18n, link to `.agents/skills/<framework>-template-guidance/` (and its `references/detect-mode.md` / `references/i18n-guidance.md`) instead of restating them; document only what is specific to this template.
+  - **Don't copy framework rules into it.** For structure, content paths, routing, menus, and i18n, link to `.agents/skills/<framework>-template-guidance/` (and its `references/detect-mode.md` and `i18n-guidance.md`, which is in `references/` for Astro and `references/website/` for Next.js) instead of restating them; document only what is specific to this template.
   1. Exact `src/content/` collections, singletons, and frontmatter fields (derived from actual repo files).
   2. Exact `src/config/theme.json` tokens (`src/styles/theme.css` in a web app) (reminder: never add extra color/font variables or hardcode hex values).
   3. Exact `src/layouts/` components, partials, and shortcodes.
@@ -134,7 +134,7 @@ Create `AGENTS.md` at the root of the generated template repository (and optiona
 # Project Rules & Architecture
 
 - **Content First:** All editable text, pages, sections, and media metadata MUST live in `src/content/` (never hardcode copy in components or `src/data/`).
-- **Language Mode:** This project is <single-language | multilingual: en, fr, ...>. Follow `.agents/skills/<framework>-template-guidance/references/detect-mode.md` (and `references/i18n-guidance.md` when multilingual); never switch modes unless asked.
+- **Language Mode:** This project is <single-language | multilingual: en, fr, ...>. Follow `.agents/skills/<framework>-template-guidance/references/detect-mode.md` (and, when multilingual, <Astro: `references/i18n-guidance.md` | Next.js: `references/website/i18n-guidance.md`>); never switch modes unless asked.
 - **Package Manager:** pnpm only (`pnpm install`, `pnpm <script>`, `pnpm dlx`); never npm/npx.
 - **Minimal Theme Tokens:** Edit colors and fonts ONLY in `src/config/theme.json` (max 2 fonts, lean semantic palette). Never edit `src/styles/generated-theme.css` manually.
 - **Template Skill Priority (Slash Command):** Follow [`.agents/skills/<project-slug>-guide/SKILL.md`](./.agents/skills/<project-slug>-guide/SKILL.md) (`/<project-slug>-guide`) and `.agents/skills/<framework>-template-guidance/SKILL.md` **FIRST** — ALWAYS prioritize our template guides on top of generic framework docs or MCPs.
@@ -149,7 +149,7 @@ If the project came from Nextplate or Authplate, it already has an `AGENTS.md`: 
 
 **For a web app, change these rules in the block:**
 
-- **Add "Project Type":** this is a web app; follow `.agents/skills/nextjs-template-guidance/references/webapp/`, not the website files next to that folder.
+- **Add "Project Type":** this is a web app; follow `.agents/skills/nextjs-template-guidance/references/webapp/`, not `references/website/`.
 - **Content First:** covers the public pages; app data lives in the database.
 - **Language Mode:** remove it; Authplate has one language.
 - **Minimal Theme Tokens:** colors in `src/styles/theme.css`, fonts in `src/app/layout.tsx`.

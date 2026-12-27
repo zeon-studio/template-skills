@@ -62,7 +62,7 @@ Detect the framework from config files at repo root, then apply its path convent
 
 These are **suggestions, not guarantees**. Always confirm the folders actually exist in the repo before writing them. If a project deviates (e.g. Eleventy, Jekyll, Nuxt), inspect the tree and pick the real content/media directories — Sitepins is SSG-agnostic and only cares about correct paths.
 
-**Prefer the repo's own guidance skill.** Themefisher/Gethugothemes templates ship `.agents/skills/<framework>-template-guidance/` — read its `content-management.md` / `page-configuration.md` for this template's exact content, media, and config paths rather than relying on the table.
+**Prefer the repo's own guidance skill.** Themefisher/Gethugothemes templates ship `.agents/skills/<framework>-template-guidance/` — read its `content-management.md` / `page-configuration.md` (in `references/`; for Next.js in `references/website/` or `references/webapp/`) for this template's exact content, media, and config paths rather than relying on the table.
 
 ### TanStack Start specifics
 

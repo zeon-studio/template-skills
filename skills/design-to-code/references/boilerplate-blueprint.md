@@ -2,7 +2,7 @@
 
 When `design-to-code` runs in a brand-new or existing workspace, **strictly follow this exact template architecture and the framework skill's `SKILL.md` FIRST (on top of any generic `Astro docs` / `next-devtools` MCP guidance)** so every generated Astro or Next.js project shares clean conventions, works reliably with Sitepins CMS, and avoids generic starter drift.
 
-> **Scope of this file:** only what a from-scratch build needs on top of the framework skill — the project-level files `design-to-code` adds, starter config values, the theme pipeline, and packages. Folder layout, content paths, menus, routing, and the single-language vs multilingual structure are owned by the framework skill (`references/project-architecture.md`, `references/detect-mode.md`, `references/i18n-guidance.md`). The `src/` trees below show the **single-language** starter; for **multiple languages**, build the multilingual structure exactly as the framework skill's `references/i18n-guidance.md` describes instead of adapting these trees by hand.
+> **Scope of this file:** only what a from-scratch build needs on top of the framework skill — the project-level files `design-to-code` adds, starter config values, the theme pipeline, and packages. Folder layout, content paths, menus, routing, and the single-language vs multilingual structure are owned by the framework skill (`references/detect-mode.md`, plus `project-architecture.md` and `i18n-guidance.md` in `references/` for Astro or `references/website/` for Next.js). The `src/` trees below show the **single-language** starter; for **multiple languages**, build the multilingual structure exactly as the framework skill's `i18n-guidance.md` describes instead of adapting these trees by hand.
 >
 > **Next.js web apps (Authplate):** Sections 1–4 don't apply, except `.sitepins/`, `AGENTS.md`, and `public/.well-known/`. Start from the Authplate repository (Section 5) and follow `nextjs-template-guidance` → `references/webapp/`.
 
@@ -76,7 +76,7 @@ Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`component
 
 - `.mcp.json` — `{ "mcpServers": { "next-devtools": { "command": "pnpm", "args": ["dlx", "next-devtools-mcp@latest"] } } }` (and `.agents/skills/nextjs-template-guidance/`).
 - `scripts/llmsRoutes.mjs` — page matching shared by `llmsGenerator.mjs` and `next.config.mjs`.
-- `next.config.mjs` (or `.ts`) — set `output: "export"` + `images: { unoptimized: true }` if targeting GitHub Pages or static Cloudflare hosting. A static export needs changes to the `llms.txt` setup; see "Static export" in `nextjs-template-guidance` → `references/llms-txt.md`.
+- `next.config.mjs` (or `.ts`) — set `output: "export"` + `images: { unoptimized: true }` if targeting GitHub Pages or static Cloudflare hosting. A static export needs changes to the `llms.txt` setup; see "Static export" in `nextjs-template-guidance` → `references/website/llms-txt.md`.
 - `src/app/` — App Router routes (`layout.tsx`, `page.tsx`, `[regular]/page.tsx`, `not-found.tsx`, `blog/page.tsx`, `blog/[single]/page.tsx`, etc.; multilingual projects nest them under `src/app/[locale]/` per the framework skill). **Never** create a root `pages/` directory.
 - `src/lib/contentParser.ts` — `getListPage` and `getSinglePage` using `gray-matter`, skipping `_`-prefixed index files and `draft: true` in production. Next.js content uses `_index.md` (not `-index.md`) for singletons and section indexes.
 - `src/layouts/partials/SeoMeta.tsx` (or Next.js `generateMetadata` / `export const metadata` — pick ONE strategy consistently so `<title>` and `<meta>` tags never duplicate).
@@ -153,11 +153,11 @@ Matches the exact same `src/config/`, `src/content/`, `src/layouts/` (`component
 }
 ```
 
-Add pagination, thank-you, and private pages to `llms.exclude`. The pattern rules differ between Astro and Next.js; see the framework skill's `references/llms-txt.md`.
+Add pagination, thank-you, and private pages to `llms.exclude`. The pattern rules differ between Astro and Next.js; see the framework skill's `llms-txt.md`.
 
 ### Menus
 
-Header/footer menus are not repeated here: create them in the shape and file(s) the framework skill defines for the chosen language mode — `src/config/menu.json` for one language (`references/page-configuration.md`), or one `src/config/menu.<lang>.json` per language for multilingual (`references/i18n-guidance.md`). Multilingual projects also add the language settings that `i18n-guidance.md` lists to `config.json`.
+Header/footer menus are not repeated here: create them in the shape and file(s) the framework skill defines for the chosen language mode — `src/config/menu.json` for one language (`page-configuration.md`), or one `src/config/menu.<lang>.json` per language for multilingual (`i18n-guidance.md`). Multilingual projects also add the language settings that `i18n-guidance.md` lists to `config.json`.
 
 ### `src/config/social.json`
 
@@ -283,7 +283,7 @@ pnpm add -D glob node-html-parser turndown
 # Runtime dependencies
 pnpm add next react react-dom sharp gray-matter next-mdx-remote
 
-# Multiple languages only (structure per nextjs-template-guidance references/i18n-guidance.md)
+# Multiple languages only (structure per nextjs-template-guidance references/website/i18n-guidance.md)
 # pnpm add next-intl
 
 # Dev & Tailwind / build tooling

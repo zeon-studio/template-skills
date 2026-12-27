@@ -14,7 +14,7 @@ Unified handbook for Next.js App Router templates. Uses progressive disclosure s
 >
 > **If there is no project yet, or the signals are missing or disagree, ask the user: "Is this a website or a web app with user accounts?"** Don't guess. See `references/detect-mode.md`.
 
-> **Websites only: detect the language mode next.** They ship as **single-language** (`main` branch: `src/config/menu.json`, routes in `src/app/`, content in `src/content/<collection>/`) or **multilingual** (`multilingual` branch: `next-intl`, routes in `src/app/[locale]/`, content in `src/content/<locale>/<collection>/`). In a multilingual repo, `references/i18n-guidance.md` overrides the single-language paths in the other references. Never convert between modes unless the user asks.
+> **Websites only: detect the language mode next.** They ship as **single-language** (`main` branch: `src/config/menu.json`, routes in `src/app/`, content in `src/content/<collection>/`) or **multilingual** (`multilingual` branch: `next-intl`, routes in `src/app/[locale]/`, content in `src/content/<locale>/<collection>/`). In a multilingual repo, `references/website/i18n-guidance.md` overrides the single-language paths in the other website references. Never convert between modes unless the user asks.
 
 > **Verify before editing:** Templates vary across releases. Always inspect the target repo's actual files rather than assuming example paths or component names exist unchanged.
 >
@@ -22,11 +22,17 @@ Unified handbook for Next.js App Router templates. Uses progressive disclosure s
 
 ## Routing Guide
 
-Read the matching file before acting. Use only the column of the detected project type:
+```
+references/
+├── detect-mode.md   # shared: read this first
+├── website/         # Nextplate and Themefisher themes
+└── webapp/          # Authplate
+```
 
-| Request | Website: `references/` | Web app: `references/webapp/` |
+After `references/detect-mode.md`, stay in the folder of the detected project type. Many files have the same name in both folders, but the rules differ. Read the matching file before acting:
+
+| Request | Website: `references/website/` | Web app: `references/webapp/` |
 | --- | --- | --- |
-| Detect the project type and language mode (do this first) | `detect-mode.md` | `../detect-mode.md` |
 | Add a page, route, or section | `adding-new-pages.md` | `adding-new-pages.md` (public, dashboard, and protected pages) |
 | Use, edit, or create React components and partials | `component-usage.md` | `component-usage.md` (shadcn/ui, forms) |
 | Add or edit Markdown/MDX content and frontmatter | `content-management.md` | `content-management.md` |
@@ -42,8 +48,8 @@ Read the matching file before acting. Use only the column of the detected projec
 ## Steps
 
 1. Detect the project type, or ask (`references/detect-mode.md`).
-2. **Website:** detect the language mode. If multilingual, also read `references/i18n-guidance.md`, and apply every change to all locales.
+2. **Website:** detect the language mode. If multilingual, also read `references/website/i18n-guidance.md`, and apply every change to all locales.
    **Web app:** decide who may see the result, everyone or signed-in users only. This decides the route group, the session check, and the `llms.exclude` entry.
-3. Read the reference for the task from the right column.
+3. Read the reference for the task from that project type's folder.
 4. Inspect the relevant directories/configs in the target repository to confirm exact paths and conventions.
 5. Follow the patterns and guardrails in that reference file. Never apply the rules of one project type to the other.

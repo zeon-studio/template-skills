@@ -2,7 +2,7 @@
 
 This skill explains how to manage content collections within this Next.js template architecture.
 
-> **Multilingual repo?** (see `detect-mode.md`) Content lives under a locale folder first, `src/content/<locale>/<collection>/` (e.g. `en/blog/post-1.md`), with identical filenames per locale, and the content helpers are `async` and locale-aware. See `i18n-guidance.md` sections 3–4. Frontmatter and image rules here still apply.
+> **Multilingual repo?** (see `references/detect-mode.md`) Content lives under a locale folder first, `src/content/<locale>/<collection>/` (e.g. `en/blog/post-1.md`), with identical filenames per locale, and the content helpers are `async` and locale-aware. See `references/website/i18n-guidance.md` sections 3–4. Frontmatter and image rules here still apply.
 
 ## Content Architecture
 

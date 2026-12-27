@@ -1,6 +1,6 @@
 # Database & Server Actions (Web App)
 
-> For web apps built from Authplate. For websites, use the files directly in `references/`.
+> For web apps built from Authplate. For websites, use `references/website/`.
 
 PostgreSQL 15 or later through **Prisma 8**. Prisma 7 commands (`prisma generate`, `prisma migrate dev`) and queries (`prisma.user.findUnique`) don't work here. Check the installed version's docs or the existing code before writing a query from memory.
 

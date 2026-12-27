@@ -1,6 +1,6 @@
 # Adding New Pages (Web App)
 
-> For web apps built from Authplate. For websites, use the files directly in `references/`.
+> For web apps built from Authplate. For websites, use `references/website/`.
 
 Routes live in `src/app/` (App Router). Pick the location by who may see the page:
 

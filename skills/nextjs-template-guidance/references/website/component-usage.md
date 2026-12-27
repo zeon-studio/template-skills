@@ -2,7 +2,7 @@
 
 This skill explains how the UI component architecture is structured in this Next.js template and how to use the existing components.
 
-> **Multilingual repo?** (see `detect-mode.md`) Server Components translate with `getTranslations()` from `next-intl/server`, Client Components with `useTranslations()` from `next-intl`; `Header`/`Footer` receive `currentLocaleMenu` as a prop; use `ltr:`/`rtl:` Tailwind variants for direction-sensitive spacing. See `i18n-guidance.md` section 6.
+> **Multilingual repo?** (see `references/detect-mode.md`) Server Components translate with `getTranslations()` from `next-intl/server`, Client Components with `useTranslations()` from `next-intl`; `Header`/`Footer` receive `currentLocaleMenu` as a prop; use `ltr:`/`rtl:` Tailwind variants for direction-sensitive spacing. See `references/website/i18n-guidance.md` section 6.
 
 ## Component Architecture
 

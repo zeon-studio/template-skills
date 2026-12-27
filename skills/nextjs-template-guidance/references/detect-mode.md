@@ -11,7 +11,7 @@ Do this first. It decides which references apply.
 | `src/prisma/`, `prisma.config.ts` | absent | present |
 | Colors | `src/config/theme.json` | `src/styles/theme.css` |
 | Routes | `src/app/` or `src/app/[locale]/` | also `src/app/(auth)/`, `(dashboard)/`, `(protected)/` |
-| References to use | `references/*.md` | `references/webapp/*.md` |
+| References to use | `references/website/` | `references/webapp/` |
 
 - `better-auth` and `src/lib/auth/auth.ts` together mean **web app**. `theme.json` without them means **website**.
 - `src/proxy.ts` is not a signal; multilingual websites have one too.
@@ -54,11 +54,11 @@ Check these signals in the target repo:
 
 ### What to read next
 
-- **Single-language:** follow the other references in this skill as written. Do not add `next-intl`, `[locale]`, `src/i18n/`, `src/proxy.ts`, `menu.<locale>.json`, or locale folders under `src/content/`. A single-language project must keep the `main` branch structure.
-- **Multilingual:** read `references/i18n-guidance.md` first. Its paths, helper signatures, and routing rules **override** the single-language examples in the other references (content paths, `menu.json`, `src/app/` locations, `setRequestLocale`, translations, and links).
+- **Single-language:** follow the files in `references/website/` as written. Do not add `next-intl`, `[locale]`, `src/i18n/`, `src/proxy.ts`, `menu.<locale>.json`, or locale folders under `src/content/`. A single-language project must keep the `main` branch structure.
+- **Multilingual:** read `references/website/i18n-guidance.md` first. Its paths, helper signatures, and routing rules **override** the single-language examples in the other `references/website/` files (content paths, `menu.json`, `src/app/` locations, `setRequestLocale`, translations, and links).
 
 ### Switching modes
 
 - **Never convert between modes on your own.** Only convert when the user explicitly asks.
-- Single-language → multilingual: follow "Adding i18n to a single-language project" in `references/i18n-guidance.md`. If the project is still close to the starter, starting from the template's `multilingual` branch is usually safer than converting by hand.
+- Single-language → multilingual: follow "Adding i18n to a single-language project" in `references/website/i18n-guidance.md`. If the project is still close to the starter, starting from the template's `multilingual` branch is usually safer than converting by hand.
 - Multilingual → single-language: Nextplate has no `remove-multilang` script. Recommend starting from the `main` branch; to keep one language inside the multilingual structure instead, reduce `internationalization.locales` to one entry and delete the other locale's `src/content/<locale>/`, `menu.<locale>.json`, and `src/i18n/<locale>.json` only after the user confirms.

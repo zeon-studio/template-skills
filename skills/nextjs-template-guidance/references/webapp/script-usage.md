@@ -1,6 +1,6 @@
 # Script Usage (Web App)
 
-> For web apps built from Authplate. For websites, use the files directly in `references/`.
+> For web apps built from Authplate. For websites, use `references/website/`.
 
 Always use **pnpm**. Read `package.json` before running a script; projects may have changed them.
 
@@ -28,7 +28,7 @@ Always use **pnpm**. Read `package.json` before running a script; projects may h
 | `pnpm db:studio` | Opens the database browser |
 | `pnpm generate-json` | Rebuilds the content index in `.json/` |
 | `pnpm generate-llms` | Rebuilds the `llms` files from the last build |
-| `pnpm remove-darkmode` | Meant to remove dark mode from the code. In Authplate 3.0.0 it stops with `configFiles is not defined` after changing some files, so read the script and commit before running it. |
+| `pnpm remove-darkmode` | Removes dark mode from the code: `dark:` classes, the `.dark` colors, the theme switcher, the dark logo, and their settings. Commit first; there is no undo. If a customized file still has dark mode code, it lists the file and changes nothing. If it stops with `configFiles is not defined`, the project has the old script; copy `scripts/removeDarkmode.mjs` from the Authplate repository. |
 
 ## Before you finish a change
 

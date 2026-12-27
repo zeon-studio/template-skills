@@ -106,8 +106,8 @@ This guide pairs the design-to-code workflow with the standard **content-first, 
 
 Folder layout, singleton vs collection files, index filenames, and helper functions are defined by the framework guidance skill — read it instead of copying a layout from here:
 
-- **One language:** the framework skill's `references/content-management.md` and `references/project-architecture.md`.
-- **Multiple languages:** the same skill's `references/i18n-guidance.md` (content is split per language, and every file exists once per language).
+- **One language:** the framework skill's `content-management.md` and `project-architecture.md` (Astro: in `references/`, Next.js website: in `references/website/`).
+- **Multiple languages:** `i18n-guidance.md` in the same folder (content is split per language, and every file exists once per language).
 
 Typical content to plan for: homepage (hero, features, sections), about, contact, reusable `sections/` (call-to-action, testimonial, FAQ), regular `pages/` (privacy, terms), and growing collections (`blog/`, `authors/`, `projects/`).
 
@@ -121,9 +121,9 @@ Typical content to plan for: homepage (hero, features, sections), about, contact
 - **Interactivity:** Keep pages `.astro` (0 KB JS) by default. Use React `.tsx` islands only for interactive controls (`SearchModal`, `ThemeSwitcher`, complex forms/carousels) with `client:idle` or `client:visible` (avoid `client:load` unless needed immediately on first paint; use `client:only="react"` for client-only browser state like localStorage banners).
 - **Scripts:** Include `scripts/themeGenerator.js`, `scripts/jsonGenerator.js`, and `scripts/llmsGenerator.js` wired into `package.json` `dev` and `build`. See [boilerplate-blueprint.md](./boilerplate-blueprint.md).
 
-#### Option B: Next.js website (`nextjs-template-guidance` conventions)
+#### Option B: Next.js website (`nextjs-template-guidance`, `references/website/`)
 
-- **App Router, content parser, and routing:** follow `nextjs-template-guidance` (`adding-new-pages.md`, `content-management.md`, and `i18n-guidance.md` for multiple languages — `[locale]` routes, `next-intl`). Never create a root `pages/` directory.
+- **App Router, content parser, and routing:** follow the files in that folder (`adding-new-pages.md`, `content-management.md`, and `i18n-guidance.md` for multiple languages — `[locale]` routes, `next-intl`). Never create a root `pages/` directory.
 - **Metadata:** Use ONE metadata strategy consistently across routes — either Next.js `generateMetadata` / `export const metadata` OR `<SeoMeta />`, never both on the same route (prevents duplicate `<title>` / `<meta>` tags).
 - **Fonts:** Load Google Fonts cleanly via `next/font/google` matching `theme.json` or CSS font variables with `display: "swap"`.
 - **Server vs Client Components:** Keep `page.tsx`, sections, and cards as Server Components; put `"use client"` only on tiny interactive leaf components (`ThemeSwitcher`, mobile menu toggle if stateful, search modal).

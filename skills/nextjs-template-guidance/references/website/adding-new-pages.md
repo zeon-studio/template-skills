@@ -2,7 +2,7 @@
 
 This skill explains how to add new pages utilizing the Next.js App Router paradigm combined with this template's custom Markdown architecture.
 
-> **Multilingual repo?** (see `detect-mode.md`) The paths below are the single-language layout. In a multilingual repo, markdown pages go in `src/content/<locale>/pages/` for every locale, code pages go in `src/app/[locale]/<slug>/page.tsx` and must call `setRequestLocale(params.locale)` first, and menu links go in every `src/config/menu.<locale>.json`. Follow the recipes in `i18n-guidance.md` instead of the steps below.
+> **Multilingual repo?** (see `references/detect-mode.md`) The paths below are the single-language layout. In a multilingual repo, markdown pages go in `src/content/<locale>/pages/` for every locale, code pages go in `src/app/[locale]/<slug>/page.tsx` and must call `setRequestLocale(params.locale)` first, and menu links go in every `src/config/menu.<locale>.json`. Follow the recipes in `references/website/i18n-guidance.md` instead of the steps below.
 
 ## How Routing Works
 

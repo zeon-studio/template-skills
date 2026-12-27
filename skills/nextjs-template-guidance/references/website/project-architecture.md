@@ -2,7 +2,7 @@
 
 This skill provides a high-level map of the Next.js template ecosystem, built on Next.js 16.1+ App Router and Tailwind CSS v4.
 
-> **Multilingual repo?** (see `detect-mode.md`) The tree below is the single-language layout. Multilingual repos add `next-intl`, `src/i18n/` (`routing.ts`, `request.ts`, `<locale>.json`), `src/proxy.ts`, `src/lib/getLocaleMenu.ts`, RTL helpers, and `menu.<locale>.json` (instead of `menu.json`); routes move to `src/app/[locale]/` and content to `src/content/<locale>/<collection>/`. See `i18n-guidance.md`.
+> **Multilingual repo?** (see `references/detect-mode.md`) The tree below is the single-language layout. Multilingual repos add `next-intl`, `src/i18n/` (`routing.ts`, `request.ts`, `<locale>.json`), `src/proxy.ts`, `src/lib/getLocaleMenu.ts`, RTL helpers, and `menu.<locale>.json` (instead of `menu.json`); routes move to `src/app/[locale]/` and content to `src/content/<locale>/<collection>/`. See `references/website/i18n-guidance.md`.
 
 ## High-Level Folder Structure
 
@@ -54,7 +54,7 @@ This template functions as a Git-based CMS. Here is how data moves through the s
 
 ## Build Pipeline Architecture
 
-When `pnpm dev` or `pnpm build` runs (see `references/script-usage.md`), `package.json` scripts typically orchestrate:
+When `pnpm dev` or `pnpm build` runs (see `references/website/script-usage.md`), `package.json` scripts typically orchestrate:
 
 1. `node scripts/themeGenerator.mjs` -> Compiles `theme.json` to `generated-theme.css`.
 2. `node scripts/jsonGenerator.mjs` -> Often generates a search index (`search.json`) from markdown files.

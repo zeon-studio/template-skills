@@ -1,6 +1,6 @@
 # Styling and Theming (Web App)
 
-> For web apps built from Authplate. For websites, use the files directly in `references/`.
+> For web apps built from Authplate. For websites, use `references/website/`.
 
 Tailwind CSS v4, configured in CSS. There is no `tailwind.config.js`, no `theme.json`, and no theme generator.
 

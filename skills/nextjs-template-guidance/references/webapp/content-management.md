@@ -1,6 +1,6 @@
 # Content Management (Web App)
 
-> For web apps built from Authplate. For websites, use the files directly in `references/`.
+> For web apps built from Authplate. For websites, use `references/website/`.
 
 The public pages read Markdown from `src/content/`. App data (users, subscriptions, anything created in the app) lives in the database, not here.
 

@@ -1,6 +1,6 @@
 # Component Usage (Web App)
 
-> For web apps built from Authplate. For websites, use the files directly in `references/`.
+> For web apps built from Authplate. For websites, use `references/website/`.
 
 | Folder | Content | Import |
 | --- | --- | --- |

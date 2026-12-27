@@ -1,6 +1,6 @@
 # llms.txt & Markdown Pages (Web App)
 
-> For web apps built from Authplate. For websites, use the files directly in `references/`.
+> For web apps built from Authplate. For websites, use `references/website/`.
 
 `pnpm build` converts the **public** pages to Markdown for AI agents:
 
@@ -55,7 +55,7 @@ If the file is missing, check in this order:
 ```
 
 - A path in `exclude` covers the page **and everything below it**. `/` covers only the homepage.
-- There are no wildcards and no `include`. Websites (Nextplate) use other rules in `references/llms-txt.md`, so don't copy patterns between the two.
+- There are no wildcards and no `include`. Websites (Nextplate) use other rules in `references/website/llms-txt.md`, so don't copy patterns between the two.
 - `/` is excluded because the homepage requires a login. Remove it once the homepage is public.
 - **Add every new private or auth route.** `/dashboard` already covers the dashboard pages.
 - `generate_individual_md` controls both the `.md` files and the `Accept: text/markdown` rewrites.
